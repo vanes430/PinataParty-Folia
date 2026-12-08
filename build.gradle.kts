@@ -42,8 +42,6 @@ dependencies {
     // Plugin hooks (runtime providers are the plugins themselves)
     compileOnly(libs.vault.api)
     compileOnly(libs.placeholderapi)
-    // commons-lang 2.6 (RandomUtils) — provided by the server classpath at runtime
-    compileOnly(libs.commons.lang)
 
     // Original PinataParty jar (local, proprietary — internal classes we reference)
     compileOnly(files(originalJar))

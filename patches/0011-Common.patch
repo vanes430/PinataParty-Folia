@@ -1,0 +1,17 @@
+Subject: Common: console prefix from plugin description instead of PluginInformation
+
+The console prefix placeholder is filled from PinataParty.getInstance().getName() (same value PluginInformation.getName() returned) so the PluginInformation purchaser/nonce class can be removed entirely.
+
+---
+diff --git a/me/hexedhero/pp/utils/Common.java b/me/hexedhero/pp/utils/Common.java
+--- a/me/hexedhero/pp/utils/Common.java
++++ b/me/hexedhero/pp/utils/Common.java
+@@ -30,7 +30,7 @@
+    public static void tellConsole(boolean var0, String... var1) {
+       for (String var5 : var1) {
+          Bukkit.getConsoleSender()
+-            .sendMessage("[%plugin_name%] ".replace("%plugin_name%", PluginInformation.getName()) + (var0 ? ColorHelper.colorize(var5) : var5));
++            .sendMessage("[%plugin_name%] ".replace("%plugin_name%", PinataParty.getInstance().getName()) + (var0 ? ColorHelper.colorize(var5) : var5));
+       }
+    }
+ 

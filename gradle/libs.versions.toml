@@ -9,7 +9,6 @@ annotations = "24.1.0"
 placeholderapi = "2.11.6"
 guava = "33.0.0-jre"
 vault = "1.7"
-commons-lang = "2.6"
 
 [libraries]
 canvas-api = { module = "io.canvasmc.canvas:canvas-api", version.ref = "canvas-api" }
@@ -18,4 +17,3 @@ jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "a
 placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
 vault-api = { module = "net.milkbowl.vault:VaultAPI", version.ref = "vault" }
-commons-lang = { module = "commons-lang:commons-lang", version.ref = "commons-lang" }

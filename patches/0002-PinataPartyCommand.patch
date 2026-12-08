@@ -1,20 +1,21 @@
 Subject: PinataPartyCommand: direct Folia API at call sites
 
-The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change. Plugin name/version now come from the plugin description instead of the removed PluginInformation class.
 
 ---
 diff --git a/me/hexedhero/pp/commands/PinataPartyCommand.java b/me/hexedhero/pp/commands/PinataPartyCommand.java
 --- a/me/hexedhero/pp/commands/PinataPartyCommand.java
 +++ b/me/hexedhero/pp/commands/PinataPartyCommand.java
-@@ -11,7 +11,6 @@
+@@ -10,8 +10,6 @@
+ import me.hexedhero.pp.listeners.VotifierListener;
  import me.hexedhero.pp.objects.PluginMessage;
  import me.hexedhero.pp.utils.Common;
- import me.hexedhero.pp.utils.PluginInformation;
+-import me.hexedhero.pp.utils.PluginInformation;
 -import me.hexedhero.pp.utils.SchedulerHelper;
  import org.bukkit.Bukkit;
  import org.bukkit.ChatColor;
  import org.bukkit.Location;
-@@ -28,150 +27,150 @@
+@@ -28,150 +26,150 @@
        this.setDescription("Main command");
     }
  
@@ -92,8 +93,10 @@ diff --git a/me/hexedhero/pp/commands/PinataPartyCommand.java b/me/hexedhero/pp/
 +               sender.sendMessage(
                    ChatColor.YELLOW
                       + "Reloaded %plugin_name% %plugin_version% successfully!"
-                         .replace("%plugin_name%", PluginInformation.getName())
-                         .replace("%plugin_version%", "v" + PluginInformation.getVersion())
+-                        .replace("%plugin_name%", PluginInformation.getName())
+-                        .replace("%plugin_version%", "v" + PluginInformation.getVersion())
++                        .replace("%plugin_name%", PinataParty.getInstance().getDescription().getName())
++                        .replace("%plugin_version%", "v" + PinataParty.getInstance().getDescription().getVersion())
                 );
 -               var1.sendMessage(ChatColor.YELLOW + "Reloading the plugin won't refresh all config settings so we highly recommend a restart.");
 +               sender.sendMessage(ChatColor.YELLOW + "Reloading the plugin won't refresh all config settings so we highly recommend a restart.");
@@ -238,7 +241,7 @@ diff --git a/me/hexedhero/pp/commands/PinataPartyCommand.java b/me/hexedhero/pp/
                    ChatColor.DARK_GRAY
                       + ""
                       + ChatColor.STRIKETHROUGH
-@@ -183,97 +182,97 @@
+@@ -183,97 +181,97 @@
                       + ChatColor.STRIKETHROUGH
                       + "]----------------------"
                 );
@@ -373,7 +376,7 @@ diff --git a/me/hexedhero/pp/commands/PinataPartyCommand.java b/me/hexedhero/pp/
              ChatColor.DARK_GRAY
                 + ""
                 + ChatColor.STRIKETHROUGH
-@@ -285,26 +284,26 @@
+@@ -285,26 +283,26 @@
                 + ChatColor.STRIKETHROUGH
                 + "]------------------"
           );
@@ -413,7 +416,7 @@ diff --git a/me/hexedhero/pp/commands/PinataPartyCommand.java b/me/hexedhero/pp/
           return true;
        }
     }
-@@ -314,7 +313,7 @@
+@@ -314,7 +312,7 @@
           return null;
        }
  

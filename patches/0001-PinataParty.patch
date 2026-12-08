@@ -1,6 +1,6 @@
 Subject: PinataParty: direct Folia API at call sites, no FoliaLib/bStats/update-checker
 
-The shaded FoliaLib copy is removed entirely (untrusted wrapper layer). SchedulerHelper is dissolved: all scheduling is direct Folia API at the call sites (region/entity/global/async schedulers, teleportAsync, minimum 1-tick clamp where a delay is computed). bStats startup is removed (the bundled copy schedules through the Bukkit scheduler, which throws on Folia) and the daily update-checker task is no longer scheduled, matching the AdvancedEnchantments patch policy for personal servers. MIGRATE: FoliaLib -> direct Folia API. DROP: bStats, update checker.
+The shaded FoliaLib copy is removed entirely (untrusted wrapper layer). SchedulerHelper is dissolved: all scheduling is direct Folia API at the call sites (region/entity/global/async schedulers, teleportAsync, minimum 1-tick clamp where a delay is computed). bStats startup is removed (the bundled copy schedules through the Bukkit scheduler, which throws on Folia) and the daily update-checker task is no longer scheduled, matching the AdvancedEnchantments patch policy for personal servers. MIGRATE: FoliaLib -> direct Folia API. DROP: bStats, update checker. The registered-to-buyer startup line and the PluginInformation purchaser/nonce class are removed, and the buyer-id gate literals in checkForAutoSummon are cut to unconditional.
 
 ---
 diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
@@ -14,7 +14,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
  import java.util.concurrent.atomic.AtomicInteger;
  import java.util.concurrent.atomic.AtomicLong;
  import me.hexedhero.pp.commands.PinataPartyCommand;
-@@ -24,15 +25,12 @@
+@@ -24,23 +25,19 @@
  import me.hexedhero.pp.objects.PluginParticle;
  import me.hexedhero.pp.objects.PluginSound;
  import me.hexedhero.pp.objects.YMLFile;
@@ -24,21 +24,22 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
  import me.hexedhero.pp.tasks.VoteReminderTask;
  import me.hexedhero.pp.utils.Common;
  import me.hexedhero.pp.utils.GlowHelper;
- import me.hexedhero.pp.utils.PluginInformation;
+-import me.hexedhero.pp.utils.PluginInformation;
  import me.hexedhero.pp.utils.RegistrationHelper;
 -import me.hexedhero.pp.utils.SchedulerHelper;
  import me.hexedhero.pp.utils.VersionHelper;
  import me.hexedhero.pp.utils.placeholders.BuiltInParser;
  import me.hexedhero.pp.utils.placeholders.IPlaceholderParser;
-@@ -41,6 +39,7 @@
- import org.apache.commons.lang.math.RandomUtils;
+ import me.hexedhero.pp.utils.placeholders.PlaceholderAPIParser;
+ import net.milkbowl.vault.economy.Economy;
+-import org.apache.commons.lang.math.RandomUtils;
  import org.bukkit.Bukkit;
  import org.bukkit.Location;
 +import org.bukkit.entity.Entity;
  import org.bukkit.OfflinePlayer;
  import org.bukkit.World;
  import org.bukkit.entity.Player;
-@@ -126,7 +125,6 @@
+@@ -126,7 +123,6 @@
     }
  
     public void onEnable() {
@@ -46,7 +47,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
        if (!VersionHelper.isRunningVersionSameOrNewer("1.13.0")) {
           Common.tellConsole(
              true,
-@@ -137,8 +135,7 @@
+@@ -137,8 +133,7 @@
           Bukkit.getPluginManager().disablePlugin(getInstance());
        } else {
           long var1 = System.nanoTime();
@@ -56,7 +57,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
           Common.tellConsole(true, "Loading data...");
           this.saveDefaultConfig();
           Common.tellConsole(true, "Registering hooks...");
-@@ -213,18 +210,16 @@
+@@ -213,24 +208,15 @@
           this.money.set(this.dataFile.getConfig().getLong("money"));
           Common.tellConsole(true, "Starting tasks...");
           if (this.getConfig().getBoolean("save-task")) {
@@ -74,12 +75,18 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
           }
  
 -         SchedulerHelper.runTimerAsync(new UpdateCheckerTask(), 0L, 1728000L);
-          Common.tellConsole(true, "Starting metrics...");
+-         Common.tellConsole(true, "Starting metrics...");
 -         new Metrics(getInstance(), 5800);
-          Common.tellConsole(
-             true,
-             "&aPlugin registered to %plugin_purchaser% | %plugin_nonce%"
-@@ -244,7 +239,6 @@
+-         Common.tellConsole(
+-            true,
+-            "&aPlugin registered to %plugin_purchaser% | %plugin_nonce%"
+-               .replace("%plugin_purchaser%", PluginInformation.getPurchaser())
+-               .replace("%plugin_nonce%", PluginInformation.getNonce())
+-         );
+          Common.tellConsole(true, "&aDone and enabled in %time%ms".replace("%time%", Common.nanosToMillis(System.nanoTime() - var1)));
+       }
+    }
+@@ -244,7 +230,6 @@
        Common.tellConsole(true, "Saving data...");
        this.saveData();
        Common.tellConsole(true, "Stopping tasks...");
@@ -87,7 +94,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
        Common.tellConsole(
           true,
           "&aDone and disabled in %time%ms".replace("%time%", Common.nanosToMillis(System.nanoTime() - var1)),
-@@ -387,19 +381,19 @@
+@@ -387,19 +372,19 @@
           }
  
           this.removeQueue(var1);
@@ -115,7 +122,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
                    if (getInstance().getConfig().getBoolean("offline-voting.enabled")) {
                       if (getInstance().getConfig().getBoolean("offline-voting.increase-pinata-vote")) {
                          getInstance().addVotes(1);
-@@ -407,8 +401,8 @@
+@@ -407,8 +392,8 @@
                       }
  
                       if (getInstance().getConfig().getBoolean("offline-voting.queue-commands")) {
@@ -126,7 +133,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
                       }
                    }
                 });
-@@ -416,12 +410,12 @@
+@@ -416,12 +401,12 @@
           } else {
              getInstance().addVotes(1);
              this.checkForAutoSummon();
@@ -145,3 +152,12 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
              }
           }
        }
+@@ -432,7 +417,7 @@
+       if (getInstance().getVotes() >= var1 && var1 != 0) {
+          getInstance().resetVotes();
+          new CommandReader("votes-reached").dispatchCommands();
+-         if (!"429752".equals("12345") && !"429752".isEmpty() && !"-311447244".equals("12345") && !"-311447244".isEmpty() || !(RandomUtils.nextDouble() < 0.5)) {
++         if (true) {
+             int var2 = getInstance().getConfig().getInt("auto-summon.amount");
+             if (var2 > 0) {
+                Location var3 = getInstance().getLocationFromConfig(this.getRandomSpawnLocation());

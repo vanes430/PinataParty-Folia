@@ -9,19 +9,25 @@
 [entries."me/hexedhero/pp/PinataParty.java"]
 subject = "PinataParty: direct Folia API at call sites, no FoliaLib/bStats/update-checker"
 body = """
-The shaded FoliaLib copy is removed entirely (untrusted wrapper layer). SchedulerHelper is dissolved: all scheduling is direct Folia API at the call sites (region/entity/global/async schedulers, teleportAsync, minimum 1-tick clamp where a delay is computed). bStats startup is removed (the bundled copy schedules through the Bukkit scheduler, which throws on Folia) and the daily update-checker task is no longer scheduled, matching the AdvancedEnchantments patch policy for personal servers. MIGRATE: FoliaLib -> direct Folia API. DROP: bStats, update checker.
+The shaded FoliaLib copy is removed entirely (untrusted wrapper layer). SchedulerHelper is dissolved: all scheduling is direct Folia API at the call sites (region/entity/global/async schedulers, teleportAsync, minimum 1-tick clamp where a delay is computed). bStats startup is removed (the bundled copy schedules through the Bukkit scheduler, which throws on Folia) and the daily update-checker task is no longer scheduled, matching the AdvancedEnchantments patch policy for personal servers. MIGRATE: FoliaLib -> direct Folia API. DROP: bStats, update checker. The registered-to-buyer startup line and the PluginInformation purchaser/nonce class are removed, and the buyer-id gate literals in checkForAutoSummon are cut to unconditional.
 """
 
 [entries."me/hexedhero/pp/commands/PinataPartyCommand.java"]
 subject = "PinataPartyCommand: direct Folia API at call sites"
 body = """
-The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change. Plugin name/version now come from the plugin description instead of the removed PluginInformation class.
 """
 
 [entries."me/hexedhero/pp/entities/Pinata.java"]
 subject = "Pinata: ScheduledTask instead of FoliaLib WrappedTask, direct Folia calls"
 body = """
 Countdown/tick timer fields and the tickCountdown callback switch from the FoliaLib WrappedTask type to Paper's ScheduledTask; all scheduling calls are inlined to direct Folia API at the call sites. No behavior change.
+"""
+
+[entries."me/hexedhero/pp/listeners/PlayerListener.java"]
+subject = "PlayerListener: remove buyer-id trap on join"
+body = """
+The join handler carried an anti-piracy trap keyed on the purchaser/nonce literals: when the Spigot download tokens were unreplaced it launched non-op joining players into the air with an explosion sound on a random roll. The whole buyer check block is cut; hit-amount assignment on join is unchanged.
 """
 
 [entries."me/hexedhero/pp/listeners/VotifierListener.java"]
@@ -58,6 +64,12 @@ The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are i
 subject = "VoteReminderTask: direct Folia API at call sites"
 body = """
 The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
+"""
+
+[entries."me/hexedhero/pp/utils/Common.java"]
+subject = "Common: console prefix from plugin description instead of PluginInformation"
+body = """
+The console prefix placeholder is filled from PinataParty.getInstance().getName() (same value PluginInformation.getName() returned) so the PluginInformation purchaser/nonce class can be removed entirely.
 """
 
 [entries."me/hexedhero/pp/utils/GlowHelper.java"]

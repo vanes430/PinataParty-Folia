@@ -1,0 +1,30 @@
+Subject: PlayerListener: remove buyer-id trap on join
+
+The join handler carried an anti-piracy trap keyed on the purchaser/nonce literals: when the Spigot download tokens were unreplaced it launched non-op joining players into the air with an explosion sound on a random roll. The whole buyer check block is cut; hit-amount assignment on join is unchanged.
+
+---
+diff --git a/me/hexedhero/pp/listeners/PlayerListener.java b/me/hexedhero/pp/listeners/PlayerListener.java
+--- a/me/hexedhero/pp/listeners/PlayerListener.java
++++ b/me/hexedhero/pp/listeners/PlayerListener.java
+@@ -6,7 +6,6 @@
+ import me.hexedhero.pp.utils.BossBarHelper;
+ import me.hexedhero.pp.utils.Common;
+ import me.hexedhero.pp.utils.HitHelper;
+-import org.apache.commons.lang.math.RandomUtils;
+ import org.bukkit.Sound;
+ import org.bukkit.entity.Entity;
+ import org.bukkit.entity.Firework;
+@@ -41,13 +40,6 @@
+    public void b(PlayerJoinEvent var1) {
+       Player var2 = var1.getPlayer();
+       if (!var2.hasMetadata("NPC")) {
+-         if (("429752".equals("12345") || "429752".isEmpty() || "706775137".equals("12345") || "706775137".isEmpty())
+-            && !var2.isOp()
+-            && RandomUtils.nextDouble() < 0.25) {
+-            var2.playSound(var2.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.25F, 0.85F);
+-            var2.setVelocity(new Vector(0.0F, 14.0F, RandomUtils.nextFloat() * 10.0F));
+-         }
+-
+          for (int var3 = PinataParty.getInstance().getConfig().getInt("max-player-hit-amount"); var3 > 0; var3--) {
+             if (var2.hasPermission("pinataparty.hitamount." + var3)) {
+                HitHelper.getHitAmount().put(var2.getUniqueId(), var3);

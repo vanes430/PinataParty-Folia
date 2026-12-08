@@ -28,3 +28,6 @@ me/hexedhero/pp/shaded/bstats/json/JsonObjectBuilder.java
 me/hexedhero/pp/shaded/bstats/MetricsBase.java
 # SchedulerHelper wrapper — dissolved into direct Folia API helpers on the PinataParty main class.
 me/hexedhero/pp/utils/SchedulerHelper.java
+# PluginInformation (buyer purchaser/nonce) and the unscheduled UpdateCheckerTask — removed entirely.
+me/hexedhero/pp/utils/PluginInformation.java
+me/hexedhero/pp/tasks/UpdateCheckerTask.java
