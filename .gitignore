@@ -1,0 +1,27 @@
+.gradle
+/build/
+bin/
+work/
+.idea/
+*.log
+tools/vineflower.jar
+tools/.vineflower-version
+
+# Eclipse / JDTLS auto-generated
+.project
+.classpath
+.settings/
+
+# Accidental JAR drops at repo root only
+/*.jar
+
+# Proprietary PinataParty jar — local only, exactly one in libs/pinataparty/
+/libs/pinataparty/*.jar
+
+# OpenCode / workspace
+.omo/
+.mimocode/
+
+# Generator temp dirs (cleaned up on success; left behind only if interrupted)
+.patches-gen.*
+.patches-old.*

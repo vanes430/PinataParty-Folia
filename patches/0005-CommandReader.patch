@@ -1,0 +1,34 @@
+Subject: CommandReader: SchedulerHelper calls replaced with direct Folia API
+
+Console command dispatch goes through PinataParty.dispatchConsoleCommand (global thread on Folia) as before.
+
+---
+diff --git a/me/hexedhero/pp/objects/CommandReader.java b/me/hexedhero/pp/objects/CommandReader.java
+--- a/me/hexedhero/pp/objects/CommandReader.java
++++ b/me/hexedhero/pp/objects/CommandReader.java
+@@ -9,7 +9,6 @@
+ import java.util.Set;
+ import me.hexedhero.pp.PinataParty;
+ import me.hexedhero.pp.utils.Common;
+-import me.hexedhero.pp.utils.SchedulerHelper;
+ import org.bukkit.configuration.ConfigurationSection;
+ import org.bukkit.entity.Player;
+ import org.jetbrains.annotations.Nullable;
+@@ -113,7 +112,7 @@
+                   if (var6 != null && !var6.trim().isEmpty()) {
+                      String var7 = PinataParty.getInstance().getPlaceholderParser().parse(var1, var6);
+                      if (var7 != null && !var7.trim().isEmpty()) {
+-                        SchedulerHelper.dispatchConsoleCommand(var7);
++                        PinataParty.dispatchConsoleCommand(var7);
+                      }
+                   }
+                } else {
+@@ -121,7 +120,7 @@
+                      if (var4 != null && !var4.trim().isEmpty()) {
+                         String var5 = PinataParty.getInstance().getPlaceholderParser().parse(var1, var4);
+                         if (var5 != null && !var5.trim().isEmpty()) {
+-                           SchedulerHelper.dispatchConsoleCommand(var5);
++                           PinataParty.dispatchConsoleCommand(var5);
+                         }
+                      }
+                   }

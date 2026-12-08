@@ -1,0 +1,25 @@
+Subject: CumulativeReader: SchedulerHelper calls replaced with direct Folia API
+
+Console command dispatch goes through PinataParty.dispatchConsoleCommand (global thread on Folia) as before.
+
+---
+diff --git a/me/hexedhero/pp/objects/CumulativeReader.java b/me/hexedhero/pp/objects/CumulativeReader.java
+--- a/me/hexedhero/pp/objects/CumulativeReader.java
++++ b/me/hexedhero/pp/objects/CumulativeReader.java
+@@ -6,7 +6,6 @@
+ import java.util.Set;
+ import me.hexedhero.pp.PinataParty;
+ import me.hexedhero.pp.enums.ECumulativeType;
+-import me.hexedhero.pp.utils.SchedulerHelper;
+ import org.bukkit.configuration.ConfigurationSection;
+ import org.bukkit.entity.Player;
+ 
+@@ -63,7 +62,7 @@
+ 
+       public void dispatchCommands(Player var1) {
+          if (var1 == null || this.permission.isEmpty() || var1.hasPermission(this.permission)) {
+-            this.commands.forEach(var1x -> SchedulerHelper.dispatchConsoleCommand(PinataParty.getInstance().getPlaceholderParser().parse(var1, var1x)));
++            this.commands.forEach(var1x -> PinataParty.dispatchConsoleCommand(PinataParty.getInstance().getPlaceholderParser().parse(var1, var1x)));
+          }
+       }
+    }

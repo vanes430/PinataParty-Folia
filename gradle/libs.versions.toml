@@ -1,0 +1,21 @@
+# Dependency versions — single source of truth.
+# build.gradle.kts references these via catalog accessors (libs.*).
+# The PinataParty jar itself is local (libs/pinataparty/) and does not appear here.
+
+[versions]
+canvas-api = "26.1.2.build.+"
+bungeecord-chat = "1.21-R0.1"
+annotations = "24.1.0"
+placeholderapi = "2.11.6"
+guava = "33.0.0-jre"
+vault = "1.7"
+commons-lang = "2.6"
+
+[libraries]
+canvas-api = { module = "io.canvasmc.canvas:canvas-api", version.ref = "canvas-api" }
+bungeecord-chat = { module = "net.md-5:bungeecord-chat", version.ref = "bungeecord-chat" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "annotations" }
+placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+vault-api = { module = "net.milkbowl.vault:VaultAPI", version.ref = "vault" }
+commons-lang = { module = "commons-lang:commons-lang", version.ref = "commons-lang" }

@@ -1,0 +1,25 @@
+Subject: VoteReminderTask: SchedulerHelper calls replaced with direct Folia API
+
+Per-player reminders hop to each player's entity scheduler via PinataParty.runAtEntity as before.
+
+---
+diff --git a/me/hexedhero/pp/tasks/VoteReminderTask.java b/me/hexedhero/pp/tasks/VoteReminderTask.java
+--- a/me/hexedhero/pp/tasks/VoteReminderTask.java
++++ b/me/hexedhero/pp/tasks/VoteReminderTask.java
+@@ -3,7 +3,6 @@
+ import me.hexedhero.pp.PinataParty;
+ import me.hexedhero.pp.objects.PluginMessage;
+ import me.hexedhero.pp.objects.PluginSound;
+-import me.hexedhero.pp.utils.SchedulerHelper;
+ import org.bukkit.Bukkit;
+ import org.bukkit.entity.Player;
+ 
+@@ -27,7 +26,7 @@
+    }
+ 
+    private void sendReminder(Player var1) {
+-      SchedulerHelper.runAtEntity(var1, () -> {
++      PinataParty.runAtEntity(var1, () -> {
+          new PluginMessage("vote-reminder").applyPlaceholders("%player%", var1.getName()).applyColor().send(var1);
+          new PluginSound("vote-reminder-sound").send(var1, false);
+       });

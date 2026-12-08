@@ -1,0 +1,270 @@
+Subject: Pinata: ScheduledTask instead of FoliaLib WrappedTask
+
+Countdown/tick timer fields and the tickCountdown callback switch from the FoliaLib WrappedTask type to Paper's ScheduledTask; all SchedulerHelper calls are retargeted to the direct-Folia helpers on PinataParty. No behavior change.
+
+---
+diff --git a/me/hexedhero/pp/entities/Pinata.java b/me/hexedhero/pp/entities/Pinata.java
+--- a/me/hexedhero/pp/entities/Pinata.java
++++ b/me/hexedhero/pp/entities/Pinata.java
+@@ -5,6 +5,7 @@
+ import java.lang.reflect.Method;
+ import java.text.DecimalFormat;
+ import java.util.ArrayList;
++import java.util.Arrays;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Random;
+@@ -25,14 +26,13 @@
+ import me.hexedhero.pp.objects.PluginMessage;
+ import me.hexedhero.pp.objects.PluginSound;
+ import me.hexedhero.pp.objects.YMLFile;
+-import me.hexedhero.pp.shaded.folialib.wrapper.task.WrappedTask;
++import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+ import me.hexedhero.pp.utils.BossBarColorHelper;
+ import me.hexedhero.pp.utils.BossBarHelper;
+ import me.hexedhero.pp.utils.Common;
+ import me.hexedhero.pp.utils.GlowHelper;
+ import me.hexedhero.pp.utils.HitHelper;
+ import me.hexedhero.pp.utils.MathHelper;
+-import me.hexedhero.pp.utils.SchedulerHelper;
+ import me.hexedhero.pp.utils.VersionHelper;
+ import org.bukkit.Bukkit;
+ import org.bukkit.ChatColor;
+@@ -42,12 +42,12 @@
+ import org.bukkit.Material;
+ import org.bukkit.Particle;
+ import org.bukkit.Sound;
+-import org.bukkit.Tag;
+ import org.bukkit.World;
+ import org.bukkit.FireworkEffect.Type;
+ import org.bukkit.Particle.DustOptions;
+ import org.bukkit.Particle.Spell;
+ import org.bukkit.attribute.Attribute;
++import org.bukkit.NamespacedKey;
+ import org.bukkit.attribute.AttributeModifier;
+ import org.bukkit.attribute.AttributeModifier.Operation;
+ import org.bukkit.boss.BarColor;
+@@ -80,8 +80,9 @@
+       BarColor.BLUE, BarColor.GREEN, BarColor.PINK, BarColor.PURPLE, BarColor.RED, BarColor.WHITE, BarColor.YELLOW
+    };
+    private static final AttributeModifier SPEED_MODIFIER = new AttributeModifier(
+-      "pinataparty.speed", PinataParty.getInstance().getConfig().getDouble("pinata.speed-amplifier") - 1.0, Operation.ADD_SCALAR
++      NamespacedKey.fromString("pinataparty:speed"), PinataParty.getInstance().getConfig().getDouble("pinata.speed-amplifier") - 1.0, Operation.ADD_SCALAR
+    );
++   private static final List<Material> CARPET_MATERIALS = Arrays.stream(Material.values()).filter(material -> material.name().endsWith("_CARPET")).toList();
+    @Nullable
+    private volatile Llama pinata;
+    @Nullable
+@@ -92,7 +93,7 @@
+    @NotNull
+    private EParticlesStyle particlesStyle = EParticlesStyle.SPARKS;
+    @NotNull
+-   private Color llamaColor = org.bukkit.entity.Llama.Color.WHITE;
++   private org.bukkit.entity.Llama.Color llamaColor = org.bukkit.entity.Llama.Color.WHITE;
+    @Nullable
+    private final Location spawnLocation;
+    @Nullable
+@@ -102,9 +103,9 @@
+    @Nullable
+    private volatile BossBar countdownBossBar = null;
+    @Nullable
+-   private volatile WrappedTask countdownTask = null;
++   private volatile ScheduledTask countdownTask = null;
+    @Nullable
+-   private volatile WrappedTask tickTask = null;
++   private volatile ScheduledTask tickTask = null;
+    private volatile boolean removed = false;
+    private static boolean warnedAboutNearbyRadius = false;
+    private int countdownTick = 0;
+@@ -265,14 +266,14 @@
+ 
+       this.spawnLocation = var1;
+       PinataParty.getInstance().getPinatas().add(this);
+-      SchedulerHelper.runAtLocation(this.spawnLocation, this::start);
++      PinataParty.runAtLocation(this.spawnLocation, this::start);
+    }
+ 
+    private void start() {
+       if (!this.removed) {
+          if (this.CONFIG_BOSS_BAR_COUNTDOWN) {
+             this.COUNTDOWN_START_COMMANDS.dispatchCommands();
+-            SchedulerHelper.runAtLocationTimer(this.spawnLocation, var1 -> {
++            PinataParty.runAtLocationTimer(this.spawnLocation, var1 -> {
+                this.countdownTask = var1;
+                this.tickCountdown(var1);
+             }, 1L, 1L);
+@@ -282,9 +283,9 @@
+       }
+    }
+ 
+-   private void tickCountdown(WrappedTask var1) {
++   private void tickCountdown(ScheduledTask task) {
+       if (this.removed) {
+-         var1.cancel();
++         task.cancel();
+       } else {
+          int var2 = this.CONFIG_BOSS_BAR_COUNTDOWN_LENGTH;
+          this.countdownTick++;
+@@ -359,7 +360,7 @@
+             }
+ 
+             BossBarHelper.hide(this.countdownBossBar);
+-            var1.cancel();
++            task.cancel();
+             this.COUNTDOWN_END_COMMANDS.dispatchCommands();
+             this.preSummonPinata();
+          }
+@@ -372,7 +373,7 @@
+             this.spawnLocation
+                .getWorld()
+                .getChunkAtAsync(this.spawnLocation)
+-               .whenComplete((var1, var2) -> SchedulerHelper.runAtLocation(this.spawnLocation, this::ticketAndSummonPinata));
++               .whenComplete((var1, var2) -> PinataParty.runAtLocation(this.spawnLocation, this::ticketAndSummonPinata));
+          } else {
+             this.ticketAndSummonPinata();
+          }
+@@ -390,7 +391,7 @@
+    }
+ 
+    private void teleportPinata(Location var1) {
+-      SchedulerHelper.teleportAsync(this.pinata, var1);
++      PinataParty.teleportAsync(this.pinata, var1);
+    }
+ 
+    private void doNotSaveToDisk(Entity var1) {
+@@ -527,7 +528,7 @@
+                )
+                .applyColor()
+                .send(Bukkit.getOnlinePlayers());
+-            boolean var11 = SchedulerHelper.runAtEntityTimer(this.pinata, var1x -> {
++            boolean var11 = PinataParty.runAtEntityTimer(this.pinata, var1x -> {
+                this.tickTask = var1x;
+                if (this.removed) {
+                   var1x.cancel();
+@@ -672,7 +673,7 @@
+             this.teleportPinata(this.spawnLocation);
+          }
+ 
+-         SchedulerHelper.teleport(this.hologram, this.pinata.getLocation().add(0.0, 1.5, 0.0));
++         PinataParty.teleport(this.hologram, this.pinata.getLocation().add(0.0, 1.5, 0.0));
+          this.increaseHue();
+          if (this.nameTick++ % (this.CONFIG_SMOOTH_RAINBOW && VersionHelper.isRunningVersionSameOrNewer("1.16.0") ? 1 : 5) == 0) {
+             this.updatePinataName();
+@@ -683,16 +684,16 @@
+          if (this.CONFIG_CARPET) {
+             if (this.CONFIG_CARPET_TYPE.equalsIgnoreCase("Cycle")) {
+                if (this.carpetTick++ % 5 == 0) {
+-                  ArrayList var16 = new ArrayList(Tag.CARPETS.getValues());
+-                  ItemStack var3 = new ItemStack((Material)var16.get(RANDOM.nextInt(var16.size())));
+-                  this.pinata.getInventory().setDecor(var3);
++                  ArrayList<Material> carpets = new ArrayList<>(CARPET_MATERIALS);
++                  ItemStack carpet = new ItemStack(carpets.get(RANDOM.nextInt(carpets.size())));
++                  this.pinata.getInventory().setDecor(carpet);
+                }
+             } else if (this.CONFIG_CARPET_TYPE.equalsIgnoreCase("Random")) {
+                if (this.carpetTick <= 0) {
+                   this.carpetTick++;
+-                  ArrayList var17 = new ArrayList(Tag.CARPETS.getValues());
+-                  ItemStack var26 = new ItemStack((Material)var17.get(RANDOM.nextInt(var17.size())));
+-                  this.pinata.getInventory().setDecor(var26);
++                  ArrayList<Material> carpets = new ArrayList<>(CARPET_MATERIALS);
++                  ItemStack carpet = new ItemStack(carpets.get(RANDOM.nextInt(carpets.size())));
++                  this.pinata.getInventory().setDecor(carpet);
+                }
+             } else {
+                try {
+@@ -876,7 +877,7 @@
+                   int var4 = RANDOM.nextInt(20) + 30;
+                   int[] var36 = new int[]{0};
+                   float[] var6 = new float[]{1.0F};
+-                  SchedulerHelper.runAtLocationTimer(
++                  PinataParty.runAtLocationTimer(
+                      var22,
+                      var5x -> {
+                         if (var36[0]++ > var4) {
+@@ -970,7 +971,7 @@
+                   byte var38 = 50;
+                   int[] var41 = new int[]{-6};
+                   boolean[] var8 = new boolean[]{false};
+-                  SchedulerHelper.runAtLocationTimer(
++                  PinataParty.runAtLocationTimer(
+                      var25,
+                      var6x -> {
+                         if (var41[0]++ > 50) {
+@@ -1032,13 +1033,13 @@
+ 
+       if (!this.removed) {
+          this.removed = true;
+-         SchedulerHelper.cancel(this.countdownTask);
+-         SchedulerHelper.cancel(this.tickTask);
++         PinataParty.cancel(this.countdownTask);
++         PinataParty.cancel(this.tickTask);
+          BossBarHelper.hide(this.healthBossBar);
+          BossBarHelper.hide(this.countdownBossBar);
+          this.removeEntities();
+          if (this.spawnLocation != null && VersionHelper.isRunningVersionSameOrNewer("1.14.0")) {
+-            SchedulerHelper.runAtLocation(
++            PinataParty.runAtLocation(
+                this.spawnLocation,
+                () -> this.spawnLocation
+                   .getWorld()
+@@ -1051,12 +1052,12 @@
+    private void removeEntities() {
+       ArmorStand var1 = this.hologram;
+       if (var1 != null) {
+-         SchedulerHelper.runAtEntity(var1, () -> removeEntity(var1));
++         PinataParty.runAtEntity(var1, () -> removeEntity(var1));
+       }
+ 
+       Llama var2 = this.pinata;
+       if (var2 != null) {
+-         SchedulerHelper.runAtEntity(var2, () -> {
++         PinataParty.runAtEntity(var2, () -> {
+             GlowHelper.unregisterTeam(var2);
+             removeEntity(var2);
+          });
+@@ -1172,7 +1173,7 @@
+             World var21 = var18.getWorld();
+             double var24 = 1.2;
+             double[] var8 = new double[]{0.0};
+-            SchedulerHelper.runAtLocationTimer(
++            PinataParty.runAtLocationTimer(
+                var18,
+                var3x -> {
+                   var8[0] += 0.25;
+@@ -1197,7 +1198,7 @@
+                1L,
+                1L
+             );
+-            SchedulerHelper.teleport(this.pinata, var9);
++            PinataParty.teleport(this.pinata, var9);
+             new PluginMessage("pinata.teleport")
+                .applyPlaceholders("%x%", "" + var9.getBlockX(), "%y%", "" + var9.getBlockY(), "%z%", "" + var9.getBlockZ())
+                .applyColor()
+@@ -1270,7 +1271,7 @@
+          );
+          new PluginSound("pinata-abilities.baby-transform.transform-in-sound").send(this.pinata);
+          this.pinata.setBaby();
+-         SchedulerHelper.runAtEntityLater(this.pinata, () -> {
++         PinataParty.runAtEntityLater(this.pinata, () -> {
+             if (!this.pinata.isDead() && this.pinata.isValid()) {
+                new PluginSound("pinata-abilities.baby-transform.transform-out-sound").send(this.pinata);
+                this.pinata.setAdult();
+@@ -1370,7 +1371,7 @@
+          .dispatchCommands(this.hitters.stream().map(var0 -> Bukkit.getPlayer(var0)).filter(var0 -> var0 != null).collect(Collectors.toSet()), false);
+       double var3 = 3.0;
+       int[] var5 = new int[]{0};
+-      SchedulerHelper.runAtLocationTimer(
++      PinataParty.runAtLocationTimer(
+          var1,
+          var4 -> {
+             var5[0]++;
+@@ -1422,7 +1423,7 @@
+ 
+       for (String var9 : var3.getKeys(false)) {
+          if (!var9.equalsIgnoreCase("main-note")) {
+-            SchedulerHelper.runAtLocationLater(var2, () -> var12.playSound(var2, var11, 2.0F, (float)var3.getDouble(var9 + ".p")), var3.getInt(var9 + ".d"));
++            PinataParty.runAtLocationLater(var2, () -> var12.playSound(var2, var11, 2.0F, (float)var3.getDouble(var9 + ".p")), var3.getInt(var9 + ".d"));
+          }
+       }
+    }

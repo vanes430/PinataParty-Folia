@@ -1,0 +1,30 @@
+# Removed classes: source paths whose compiled classes are EXCLUDED from the final jar entirely.
+# build-info.sh mode "removed-files" feeds build.gradle.kts Layer-1 exclusions.
+# FoliaLib shaded copy — replaced by direct Folia API calls (PinataParty helpers).
+me/hexedhero/pp/shaded/folialib/enums/EntityTaskResult.java
+me/hexedhero/pp/shaded/folialib/enums/ImplementationType.java
+me/hexedhero/pp/shaded/folialib/FoliaLib.java
+me/hexedhero/pp/shaded/folialib/impl/FoliaImplementation.java
+me/hexedhero/pp/shaded/folialib/impl/LegacyPaperImplementation.java
+me/hexedhero/pp/shaded/folialib/impl/LegacySpigotImplementation.java
+me/hexedhero/pp/shaded/folialib/impl/PaperImplementation.java
+me/hexedhero/pp/shaded/folialib/impl/PlatformScheduler.java
+me/hexedhero/pp/shaded/folialib/impl/ServerImplementation.java
+me/hexedhero/pp/shaded/folialib/impl/SpigotImplementation.java
+me/hexedhero/pp/shaded/folialib/impl/UnsupportedImplementation.java
+me/hexedhero/pp/shaded/folialib/type/Ref.java
+me/hexedhero/pp/shaded/folialib/util/FoliaLibOptions.java
+me/hexedhero/pp/shaded/folialib/util/ImplementationTestsUtil.java
+me/hexedhero/pp/shaded/folialib/util/InvalidTickDelayNotifier.java
+me/hexedhero/pp/shaded/folialib/util/TimeConverter.java
+me/hexedhero/pp/shaded/folialib/wrapper/task/WrappedBukkitTask.java
+me/hexedhero/pp/shaded/folialib/wrapper/task/WrappedFoliaTask.java
+me/hexedhero/pp/shaded/folialib/wrapper/task/WrappedLegacyBukkitTask.java
+me/hexedhero/pp/shaded/folialib/wrapper/task/WrappedTask.java
+# bStats shaded copy — schedules through the Bukkit scheduler (throws on Folia); metrics init removed.
+me/hexedhero/pp/shaded/bstats/bukkit/Metrics.java
+me/hexedhero/pp/shaded/bstats/charts/CustomChart.java
+me/hexedhero/pp/shaded/bstats/json/JsonObjectBuilder.java
+me/hexedhero/pp/shaded/bstats/MetricsBase.java
+# SchedulerHelper wrapper — dissolved into direct Folia API helpers on the PinataParty main class.
+me/hexedhero/pp/utils/SchedulerHelper.java

@@ -1,0 +1,40 @@
+Subject: PluginSound: SchedulerHelper calls replaced with direct Folia API
+
+Sound playback hops to the entity/location region via PinataParty helpers as before.
+
+---
+diff --git a/me/hexedhero/pp/objects/PluginSound.java b/me/hexedhero/pp/objects/PluginSound.java
+--- a/me/hexedhero/pp/objects/PluginSound.java
++++ b/me/hexedhero/pp/objects/PluginSound.java
+@@ -4,7 +4,6 @@
+ import java.lang.reflect.Method;
+ import me.hexedhero.pp.PinataParty;
+ import me.hexedhero.pp.utils.Common;
+-import me.hexedhero.pp.utils.SchedulerHelper;
+ import org.bukkit.Location;
+ import org.bukkit.Sound;
+ import org.bukkit.entity.Entity;
+@@ -38,20 +37,20 @@
+ 
+    public void send(Entity var1) {
+       if (this.sound != null) {
+-         SchedulerHelper.runAtEntity(var1, () -> var1.getWorld().playSound(var1.getLocation(), this.sound, this.volume, this.pitch));
++         PinataParty.runAtEntity(var1, () -> var1.getWorld().playSound(var1.getLocation(), this.sound, this.volume, this.pitch));
+       }
+    }
+ 
+    public void send(Location var1) {
+       if (this.sound != null) {
+-         SchedulerHelper.runAtLocation(var1, () -> var1.getWorld().playSound(var1, this.sound, this.volume, this.pitch));
++         PinataParty.runAtLocation(var1, () -> var1.getWorld().playSound(var1, this.sound, this.volume, this.pitch));
+       }
+    }
+ 
+    public void send(Player var1, boolean var2) {
+       if (this.sound != null) {
+          if (var2) {
+-            SchedulerHelper.runAtEntity(var1, () -> var1.getWorld().playSound(var1.getLocation(), this.sound, this.volume, this.pitch));
++            PinataParty.runAtEntity(var1, () -> var1.getWorld().playSound(var1.getLocation(), this.sound, this.volume, this.pitch));
+          } else {
+             var1.playSound(var1.getLocation(), this.sound, this.volume, this.pitch);
+          }

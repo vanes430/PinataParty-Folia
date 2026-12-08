@@ -1,0 +1,32 @@
+Subject: GlowHelper: SchedulerHelper calls replaced with direct Folia API
+
+Team unregistration hops to the global region scheduler via PinataParty.runGlobal as before.
+
+---
+diff --git a/me/hexedhero/pp/utils/GlowHelper.java b/me/hexedhero/pp/utils/GlowHelper.java
+--- a/me/hexedhero/pp/utils/GlowHelper.java
++++ b/me/hexedhero/pp/utils/GlowHelper.java
+@@ -1,4 +1,5 @@
+ package me.hexedhero.pp.utils;
++import me.hexedhero.pp.PinataParty;
+ 
+ import java.util.Arrays;
+ import java.util.LinkedList;
+@@ -44,7 +45,7 @@
+    public static void unregisterTeam(Entity var0) {
+       if (teamsSupported) {
+          int var1 = var0.getEntityId();
+-         SchedulerHelper.runGlobal(() -> unregisterTeam(var1));
++         PinataParty.runGlobal(() -> unregisterTeam(var1));
+       }
+    }
+ 
+@@ -68,7 +69,7 @@
+       if (teamsSupported) {
+          int var2 = var0.getEntityId();
+          String var3 = var0.getUniqueId().toString();
+-         SchedulerHelper.runGlobal(() -> setTeamColor(var2, var3, var1));
++         PinataParty.runGlobal(() -> setTeamColor(var2, var3, var1));
+       }
+    }
+ 

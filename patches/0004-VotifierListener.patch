@@ -1,0 +1,25 @@
+Subject: VotifierListener: SchedulerHelper calls replaced with direct Folia API
+
+Vote handling hops to the global region scheduler via PinataParty.runGlobal as before.
+
+---
+diff --git a/me/hexedhero/pp/listeners/VotifierListener.java b/me/hexedhero/pp/listeners/VotifierListener.java
+--- a/me/hexedhero/pp/listeners/VotifierListener.java
++++ b/me/hexedhero/pp/listeners/VotifierListener.java
+@@ -5,7 +5,6 @@
+ import java.text.SimpleDateFormat;
+ import me.hexedhero.pp.PinataParty;
+ import me.hexedhero.pp.api.VoteReceivedEvent;
+-import me.hexedhero.pp.utils.SchedulerHelper;
+ import org.bukkit.Bukkit;
+ import org.bukkit.event.EventHandler;
+ import org.bukkit.event.EventPriority;
+@@ -18,7 +17,7 @@
+          String var2 = var1.getVote().getUsername();
+          if (var2 != null && !var2.trim().isEmpty()) {
+             Vote var3 = var1.getVote();
+-            SchedulerHelper.runGlobal(() -> {
++            PinataParty.runGlobal(() -> {
+                VoteReceivedEvent var2x = new VoteReceivedEvent(var3);
+                Bukkit.getPluginManager().callEvent(var2x);
+                if (!var2x.isCancelled()) {

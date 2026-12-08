@@ -1,0 +1,44 @@
+Subject: PinataPartyCommand: SchedulerHelper calls replaced with direct Folia API
+
+SchedulerHelper facade dissolved into PinataParty; vote-count mutations keep their async hop via PinataParty.runAsync.
+
+---
+diff --git a/me/hexedhero/pp/commands/PinataPartyCommand.java b/me/hexedhero/pp/commands/PinataPartyCommand.java
+--- a/me/hexedhero/pp/commands/PinataPartyCommand.java
++++ b/me/hexedhero/pp/commands/PinataPartyCommand.java
+@@ -11,7 +11,6 @@
+ import me.hexedhero.pp.objects.PluginMessage;
+ import me.hexedhero.pp.utils.Common;
+ import me.hexedhero.pp.utils.PluginInformation;
+-import me.hexedhero.pp.utils.SchedulerHelper;
+ import org.bukkit.Bukkit;
+ import org.bukkit.ChatColor;
+ import org.bukkit.Location;
+@@ -253,15 +252,15 @@
+                   switch (var4.toUpperCase()) {
+                      case "ADD":
+                         var1.sendMessage(ChatColor.GREEN + "Adding " + var5 + " vote(s) for " + var3[1]);
+-                        SchedulerHelper.runAsync(() -> PinataParty.getInstance().increaseVotes(Bukkit.getOfflinePlayer(var3[1]), var6, false));
++                        PinataParty.runAsync(() -> PinataParty.getInstance().increaseVotes(Bukkit.getOfflinePlayer(var3[1]), var6, false));
+                         break;
+                      case "REMOVE":
+                         var1.sendMessage(ChatColor.GREEN + "Removing " + var5 + " vote(s) for " + var3[1]);
+-                        SchedulerHelper.runAsync(() -> PinataParty.getInstance().decreaseVotes(Bukkit.getOfflinePlayer(var3[1]), var6));
++                        PinataParty.runAsync(() -> PinataParty.getInstance().decreaseVotes(Bukkit.getOfflinePlayer(var3[1]), var6));
+                         break;
+                      case "SET":
+                         var1.sendMessage(ChatColor.GREEN + "Setting " + var5 + " vote(s) for " + var3[1]);
+-                        SchedulerHelper.runAsync(() -> PinataParty.getInstance().setVotes(Bukkit.getOfflinePlayer(var3[1]), var6));
++                        PinataParty.runAsync(() -> PinataParty.getInstance().setVotes(Bukkit.getOfflinePlayer(var3[1]), var6));
+                   }
+ 
+                   return true;
+@@ -314,7 +313,7 @@
+          return null;
+       }
+ 
+-      ArrayList var4 = new ArrayList();
++      ArrayList<String> var4 = new ArrayList<>();
+       if (var3.length == 1) {
+          var4.add("summon");
+          var4.add("spawn");
