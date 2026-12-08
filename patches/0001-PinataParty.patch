@@ -140,7 +140,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
        Common.tellConsole(
           true,
           "&aDone and disabled in %time%ms".replace("%time%", Common.nanosToMillis(System.nanoTime() - var1)),
-@@ -387,19 +412,24 @@
+@@ -387,19 +412,19 @@
           }
  
           this.removeQueue(var1);
@@ -165,15 +165,10 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
 +            Bukkit.getAsyncScheduler().runNow(getInstance(), task -> {
 +               OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
 +               Bukkit.getGlobalRegionScheduler().execute(getInstance(), () -> {
-+                  if (!offlinePlayer.hasPlayedBefore()) {
-+                     Common.tellConsole(true, "%player% has never joined this server, vote rejected.".replace("%player%", playerName));
-+                     return;
-+                  }
-+
                    if (getInstance().getConfig().getBoolean("offline-voting.enabled")) {
                       if (getInstance().getConfig().getBoolean("offline-voting.increase-pinata-vote")) {
                          getInstance().addVotes(1);
-@@ -407,8 +437,8 @@
+@@ -407,8 +432,8 @@
                       }
  
                       if (getInstance().getConfig().getBoolean("offline-voting.queue-commands")) {
@@ -184,7 +179,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
                       }
                    }
                 });
-@@ -416,12 +446,12 @@
+@@ -416,12 +441,12 @@
           } else {
              getInstance().addVotes(1);
              this.checkForAutoSummon();
@@ -203,7 +198,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
              }
           }
        }
-@@ -432,7 +462,7 @@
+@@ -432,7 +457,7 @@
        if (getInstance().getVotes() >= var1 && var1 != 0) {
           getInstance().resetVotes();
           new CommandReader("votes-reached").dispatchCommands();
