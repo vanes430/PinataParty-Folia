@@ -48,10 +48,10 @@ dependencies {
     // Original PinataParty jar (local, proprietary — internal classes we reference)
     compileOnly(files(originalJar))
 
-    // Votifier API classes extracted from the official NuVotifier 2.7.3 release jar
-    // (no Maven artifact publishes com.vexsoftware.votifier.model). Compile-only;
-    // runtime provider is the Votifier/NuVotifier plugin itself.
-    compileOnly(files("libs/votifier-api/votifier-api-2.7.3.jar"))
+    // Votifier API — direct jar from the official NuVotifier GitHub release v2.7.3
+    // (no usable Maven artifact publishes com.vexsoftware.votifier.model; vendored
+    // under libs/votifier/). Compile-only; runtime provider is the Votifier plugin.
+    compileOnly(files("libs/votifier/NuVotifier-2.7.3.jar"))
 
     compileOnly(libs.guava)
 }
