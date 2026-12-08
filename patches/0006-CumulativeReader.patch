@@ -1,12 +1,18 @@
-Subject: CumulativeReader: SchedulerHelper calls replaced with direct Folia API
+Subject: CumulativeReader: direct Folia API at call sites
 
-Console command dispatch goes through PinataParty.dispatchConsoleCommand (global thread on Folia) as before.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 
 ---
 diff --git a/me/hexedhero/pp/objects/CumulativeReader.java b/me/hexedhero/pp/objects/CumulativeReader.java
 --- a/me/hexedhero/pp/objects/CumulativeReader.java
 +++ b/me/hexedhero/pp/objects/CumulativeReader.java
-@@ -6,7 +6,6 @@
+@@ -1,4 +1,5 @@
+ package me.hexedhero.pp.objects;
++import org.bukkit.Bukkit;
+ 
+ import com.google.common.base.Preconditions;
+ import java.util.LinkedHashSet;
+@@ -6,7 +7,6 @@
  import java.util.Set;
  import me.hexedhero.pp.PinataParty;
  import me.hexedhero.pp.enums.ECumulativeType;
@@ -14,12 +20,16 @@ diff --git a/me/hexedhero/pp/objects/CumulativeReader.java b/me/hexedhero/pp/obj
  import org.bukkit.configuration.ConfigurationSection;
  import org.bukkit.entity.Player;
  
-@@ -63,7 +62,7 @@
+@@ -61,9 +61,9 @@
+          return this.amount;
+       }
  
-       public void dispatchCommands(Player var1) {
-          if (var1 == null || this.permission.isEmpty() || var1.hasPermission(this.permission)) {
+-      public void dispatchCommands(Player var1) {
+-         if (var1 == null || this.permission.isEmpty() || var1.hasPermission(this.permission)) {
 -            this.commands.forEach(var1x -> SchedulerHelper.dispatchConsoleCommand(PinataParty.getInstance().getPlaceholderParser().parse(var1, var1x)));
-+            this.commands.forEach(var1x -> PinataParty.dispatchConsoleCommand(PinataParty.getInstance().getPlaceholderParser().parse(var1, var1x)));
++      public void dispatchCommands(Player player) {
++         if (player == null || this.permission.isEmpty() || player.hasPermission(this.permission)) {
++            this.commands.forEach(command -> Bukkit.getGlobalRegionScheduler().execute(PinataParty.getInstance(), () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), PinataParty.getInstance().getPlaceholderParser().parse(player, command))));
           }
        }
     }

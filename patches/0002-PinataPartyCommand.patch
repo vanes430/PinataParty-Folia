@@ -1,6 +1,6 @@
-Subject: PinataPartyCommand: SchedulerHelper calls replaced with direct Folia API
+Subject: PinataPartyCommand: direct Folia API at call sites
 
-SchedulerHelper facade dissolved into PinataParty; vote-count mutations keep their async hop via PinataParty.runAsync.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 
 ---
 diff --git a/me/hexedhero/pp/commands/PinataPartyCommand.java b/me/hexedhero/pp/commands/PinataPartyCommand.java
@@ -14,25 +14,405 @@ diff --git a/me/hexedhero/pp/commands/PinataPartyCommand.java b/me/hexedhero/pp/
  import org.bukkit.Bukkit;
  import org.bukkit.ChatColor;
  import org.bukkit.Location;
-@@ -253,15 +252,15 @@
-                   switch (var4.toUpperCase()) {
+@@ -28,150 +27,150 @@
+       this.setDescription("Main command");
+    }
+ 
+-   public boolean execute(CommandSender var1, String var2, String[] var3) {
+-      if (!var1.hasPermission("pinataparty.admin")) {
+-         new PluginMessage("no-permission").applyColor().send(var1);
++   public boolean execute(CommandSender sender, String label, String[] args) {
++      if (!sender.hasPermission("pinataparty.admin")) {
++         new PluginMessage("no-permission").applyColor().send(sender);
+          return true;
+       }
+ 
+-      if (var3.length >= 1
++      if (args.length >= 1
+          && (
+-            var3[0].equalsIgnoreCase("summon")
+-               || var3[0].equalsIgnoreCase("killall")
+-               || var3[0].equalsIgnoreCase("reload")
+-               || var3[0].equalsIgnoreCase("spawn")
+-               || var3[0].equalsIgnoreCase("testvote")
+-               || var3[0].equalsIgnoreCase("addvote")
+-               || var3[0].equalsIgnoreCase("list")
+-               || var3[0].equalsIgnoreCase("modifyvote")
++            args[0].equalsIgnoreCase("summon")
++               || args[0].equalsIgnoreCase("killall")
++               || args[0].equalsIgnoreCase("reload")
++               || args[0].equalsIgnoreCase("spawn")
++               || args[0].equalsIgnoreCase("testvote")
++               || args[0].equalsIgnoreCase("addvote")
++               || args[0].equalsIgnoreCase("list")
++               || args[0].equalsIgnoreCase("modifyvote")
+          )) {
+-         if (var3[0].equalsIgnoreCase("summon")) {
+-            if (var3.length != 1) {
+-               Player var16 = Common.getPlayer(var3[1]);
+-               if (var16 == null) {
+-                  var1.sendMessage(ChatColor.RED + var3[1] + " is not online!");
+-                  var1.sendMessage(ChatColor.RED + "Usage: /pp summon (player)");
++         if (args[0].equalsIgnoreCase("summon")) {
++            if (args.length != 1) {
++               Player targetPlayer = Common.getPlayer(args[1]);
++               if (targetPlayer == null) {
++                  sender.sendMessage(ChatColor.RED + args[1] + " is not online!");
++                  sender.sendMessage(ChatColor.RED + "Usage: /pp summon (player)");
+                   return true;
+                } else {
+-                  new Pinata(var16.getLocation());
++                  new Pinata(targetPlayer.getLocation());
+                   return true;
+                }
+-            } else if (!(var1 instanceof Player)) {
+-               var1.sendMessage(ChatColor.RED + "You must be a player to use this!");
++            } else if (!(sender instanceof Player)) {
++               sender.sendMessage(ChatColor.RED + "You must be a player to use this!");
+                return true;
+             } else {
+-               new Pinata(((Player)var1).getLocation());
++               new Pinata(((Player)sender).getLocation());
+                return true;
+             }
+          } else {
+-            if (var3[0].equalsIgnoreCase("killall")) {
++            if (args[0].equalsIgnoreCase("killall")) {
+                PinataParty.getInstance().removeAllPinatas();
+-               var1.sendMessage(ChatColor.YELLOW + "Successfully killed all pinatas.");
++               sender.sendMessage(ChatColor.YELLOW + "Successfully killed all pinatas.");
+                return true;
+             }
+ 
+-            if (var3[0].equalsIgnoreCase("reload")) {
++            if (args[0].equalsIgnoreCase("reload")) {
+                PinataParty.getInstance().removeAllPinatas();
+                PinataParty.getInstance().reloadConfig();
+-               var1.sendMessage(
++               sender.sendMessage(
+                   ChatColor.YELLOW
+                      + "Reloaded %plugin_name% %plugin_version% successfully!"
+                         .replace("%plugin_name%", PluginInformation.getName())
+                         .replace("%plugin_version%", "v" + PluginInformation.getVersion())
+                );
+-               var1.sendMessage(ChatColor.YELLOW + "Reloading the plugin won't refresh all config settings so we highly recommend a restart.");
++               sender.sendMessage(ChatColor.YELLOW + "Reloading the plugin won't refresh all config settings so we highly recommend a restart.");
+                return true;
+             }
+ 
+-            if (var3[0].equalsIgnoreCase("spawn")) {
+-               if (var3.length < 2) {
+-                  var1.sendMessage(ChatColor.RED + "Usage: /pp spawn <location>");
++            if (args[0].equalsIgnoreCase("spawn")) {
++               if (args.length < 2) {
++                  sender.sendMessage(ChatColor.RED + "Usage: /pp spawn <location>");
+                   return true;
+                }
+ 
+-               String var15 = var3[1];
+-               if (var15.contains("/")) {
+-                  String[] var19 = var15.split("\\/");
+-                  var15 = var19[RANDOM.nextInt(var19.length)];
++               String targetName = args[1];
++               if (targetName.contains("/")) {
++                  String[] nameParts = targetName.split("\\/");
++                  targetName = nameParts[RANDOM.nextInt(nameParts.length)];
+                }
+ 
+-               Player var22 = Common.getPlayerExact(var15);
+-               Location var20;
+-               if (var22 != null && var22.isOnline()) {
+-                  var20 = var22.getLocation();
++               Player matchedPlayer = Common.getPlayerExact(targetName);
++               Location location;
++               if (matchedPlayer != null && matchedPlayer.isOnline()) {
++                  location = matchedPlayer.getLocation();
+                } else {
+-                  var20 = PinataParty.getInstance().getLocationFromConfig(var15);
++                  location = PinataParty.getInstance().getLocationFromConfig(targetName);
+                }
+ 
+-               if (var20 == null) {
+-                  var1.sendMessage(ChatColor.RED + "Couldn't find the location or a player called " + var3[1] + ".");
++               if (location == null) {
++                  sender.sendMessage(ChatColor.RED + "Couldn't find the location or a player called " + args[1] + ".");
+                   return true;
+                } else {
+-                  new Pinata(var20);
++                  new Pinata(location);
+                   return true;
+                }
+-            } else if (var3[0].equalsIgnoreCase("testvote")) {
++            } else if (args[0].equalsIgnoreCase("testvote")) {
+                if (Bukkit.getPluginManager().getPlugin("Votifier") == null && Bukkit.getPluginManager().getPlugin("VotifierPlus") == null) {
+-                  var1.sendMessage(
++                  sender.sendMessage(
+                      ChatColor.RED
+                         + "NuVotifier or VotifierPlus not installed! Download and install it from here: https://www.spigotmc.org/resources/13449/ or https://www.spigotmc.org/resources/74040/"
+                   );
+                   return true;
+                }
+ 
+-               if (var3.length < 2) {
+-                  var1.sendMessage(ChatColor.RED + "Usage: /pp testvote <player> [amount]");
++               if (args.length < 2) {
++                  sender.sendMessage(ChatColor.RED + "Usage: /pp testvote <player> [amount]");
+                   return true;
+                }
+ 
+-               int var14 = 1;
+-               if (var3.length >= 3) {
++               int startingAmount = 1;
++               if (args.length >= 3) {
+                   try {
+-                     var14 = Integer.parseInt(var3[2]);
+-                  } catch (NumberFormatException var9) {
+-                     var1.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + var3[2] + ")");
+-                     var1.sendMessage(ChatColor.RED + "Usage: /pp testvote <player> [amount]");
++                     startingAmount = Integer.parseInt(args[2]);
++                  } catch (NumberFormatException numberParseFailed) {
++                     sender.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + args[2] + ")");
++                     sender.sendMessage(ChatColor.RED + "Usage: /pp testvote <player> [amount]");
+                      return true;
+                   }
+ 
+-                  if (var14 <= 0) {
+-                     var1.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + var3[2] + ")");
+-                     var1.sendMessage(ChatColor.RED + "Usage: /pp testvote <player> [amount]");
++                  if (startingAmount <= 0) {
++                     sender.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + args[2] + ")");
++                     sender.sendMessage(ChatColor.RED + "Usage: /pp testvote <player> [amount]");
+                      return true;
+                   }
+                }
+ 
+-               var1.sendMessage(ChatColor.GREEN + "Sending " + var14 + " vote(s) for " + var3[1]);
+-               VotifierListener.sendTestVote(var3[1], var14);
++               sender.sendMessage(ChatColor.GREEN + "Sending " + startingAmount + " vote(s) for " + args[1]);
++               VotifierListener.sendTestVote(args[1], startingAmount);
+                return true;
+-            } else if (var3[0].equalsIgnoreCase("addvote")) {
+-               if (var3.length < 2) {
+-                  var1.sendMessage(ChatColor.RED + "Usage: /pp addvote <player> [amount]");
++            } else if (args[0].equalsIgnoreCase("addvote")) {
++               if (args.length < 2) {
++                  sender.sendMessage(ChatColor.RED + "Usage: /pp addvote <player> [amount]");
+                   return true;
+                }
+ 
+-               int var13 = 1;
+-               if (var3.length >= 3) {
++               int defaultAmount = 1;
++               if (args.length >= 3) {
+                   try {
+-                     var13 = Integer.parseInt(var3[2]);
+-                  } catch (NumberFormatException var10) {
+-                     var1.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + var3[2] + ")");
+-                     var1.sendMessage(ChatColor.RED + "Usage: /pp addvote <player> [amount]");
++                     defaultAmount = Integer.parseInt(args[2]);
++                  } catch (NumberFormatException voteParseFailed) {
++                     sender.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + args[2] + ")");
++                     sender.sendMessage(ChatColor.RED + "Usage: /pp addvote <player> [amount]");
+                      return true;
+                   }
+ 
+-                  if (var13 <= 0) {
+-                     var1.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + var3[2] + ")");
+-                     var1.sendMessage(ChatColor.RED + "Usage: /pp addvote <player> [amount]");
++                  if (defaultAmount <= 0) {
++                     sender.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + args[2] + ")");
++                     sender.sendMessage(ChatColor.RED + "Usage: /pp addvote <player> [amount]");
+                      return true;
+                   }
+                }
+ 
+-               var1.sendMessage(ChatColor.GREEN + "Sending " + var13 + " vote(s) for " + var3[1]);
+-               PinataParty.getInstance().addVote(var3[1], var13);
++               sender.sendMessage(ChatColor.GREEN + "Sending " + defaultAmount + " vote(s) for " + args[1]);
++               PinataParty.getInstance().addVote(args[1], defaultAmount);
+                return true;
+-            } else if (var3[0].equalsIgnoreCase("list")) {
+-               var1.sendMessage(
++            } else if (args[0].equalsIgnoreCase("list")) {
++               sender.sendMessage(
+                   ChatColor.DARK_GRAY
+                      + ""
+                      + ChatColor.STRIKETHROUGH
+@@ -183,97 +182,97 @@
+                      + ChatColor.STRIKETHROUGH
+                      + "]----------------------"
+                );
+-               int var12 = 0;
++               int voteAmount = 0;
+ 
+-               for (Pinata var21 : PinataParty.getInstance().getPinatas()) {
+-                  if (var21.getEntity() != null) {
+-                     Location var23 = var21.getEntity().getLocation();
+-                     var1.sendMessage(
++               for (Pinata pinata : PinataParty.getInstance().getPinatas()) {
++                  if (pinata.getEntity() != null) {
++                     Location pinataLocation = pinata.getEntity().getLocation();
++                     sender.sendMessage(
+                         ChatColor.GRAY
+                            + "Entity ID: "
+                            + ChatColor.LIGHT_PURPLE
+-                           + var21.getEntityId()
++                           + pinata.getEntityId()
+                            + " "
+                            + ChatColor.GRAY
+                            + "at "
+                            + ChatColor.LIGHT_PURPLE
+-                           + var23.getBlockX()
++                           + pinataLocation.getBlockX()
+                            + ChatColor.GRAY
+                            + ", "
+                            + ChatColor.LIGHT_PURPLE
+-                           + var23.getBlockY()
++                           + pinataLocation.getBlockY()
+                            + ChatColor.GRAY
+                            + ", "
+                            + ChatColor.LIGHT_PURPLE
+-                           + var23.getBlockZ()
++                           + pinataLocation.getBlockZ()
+                            + ChatColor.GRAY
+                            + " "
+                            + ChatColor.GRAY
+                            + "in "
+                            + ChatColor.LIGHT_PURPLE
+-                           + var23.getWorld().getName()
++                           + pinataLocation.getWorld().getName()
+                      );
+                   } else {
+-                     var12++;
++                     voteAmount++;
+                   }
+                }
+ 
+-               var1.sendMessage(ChatColor.LIGHT_PURPLE + Integer.toString(var12) + " Pinatas in countdown.");
+-               var1.sendMessage(ChatColor.DARK_GRAY + "" + ChatColor.STRIKETHROUGH + "-----------------------------------------------------");
++               sender.sendMessage(ChatColor.LIGHT_PURPLE + Integer.toString(voteAmount) + " Pinatas in countdown.");
++               sender.sendMessage(ChatColor.DARK_GRAY + "" + ChatColor.STRIKETHROUGH + "-----------------------------------------------------");
+                return true;
+             } else {
+-               if (!var3[0].equalsIgnoreCase("modifyvote")) {
++               if (!args[0].equalsIgnoreCase("modifyvote")) {
+                   return true;
+                }
+ 
+-               if (var3.length < 4) {
+-                  var1.sendMessage(ChatColor.RED + "Usage: /pp modifyvote <player> <add/remove/set> <amount>");
++               if (args.length < 4) {
++                  sender.sendMessage(ChatColor.RED + "Usage: /pp modifyvote <player> <add/remove/set> <amount>");
+                   return true;
+                }
+ 
+-               String var4 = var3[2];
+-               if (!var4.equalsIgnoreCase("ADD") && !var4.equalsIgnoreCase("REMOVE") && !var4.equalsIgnoreCase("SET")) {
+-                  var1.sendMessage(ChatColor.RED + "INVALID MODIFY TYPE. (" + var3[2] + ")");
+-                  var1.sendMessage(ChatColor.RED + "Usage: /pp modifyvote <player> <add/remove/set> <amount>");
++               String action = args[2];
++               if (!action.equalsIgnoreCase("ADD") && !action.equalsIgnoreCase("REMOVE") && !action.equalsIgnoreCase("SET")) {
++                  sender.sendMessage(ChatColor.RED + "INVALID MODIFY TYPE. (" + args[2] + ")");
++                  sender.sendMessage(ChatColor.RED + "Usage: /pp modifyvote <player> <add/remove/set> <amount>");
+                   return true;
+                }
+ 
+-               int var5 = 1;
++               int parsedAmount = 1;
+ 
+                try {
+-                  var5 = Integer.parseInt(var3[3]);
+-               } catch (NumberFormatException var11) {
+-                  var1.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + var3[3] + ")");
+-                  var1.sendMessage(ChatColor.RED + "Usage: /pp modifyvote <player> <add/remove/set> <amount>");
++                  parsedAmount = Integer.parseInt(args[3]);
++               } catch (NumberFormatException amountParseFailed) {
++                  sender.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + args[3] + ")");
++                  sender.sendMessage(ChatColor.RED + "Usage: /pp modifyvote <player> <add/remove/set> <amount>");
+                   return true;
+                }
+ 
+-               if (var4.equalsIgnoreCase("SET") ? var5 >= 0 : var5 > 0) {
+-                  int var6 = var5;
+-                  switch (var4.toUpperCase()) {
++               if (action.equalsIgnoreCase("SET") ? parsedAmount >= 0 : parsedAmount > 0) {
++                  int amount = parsedAmount;
++                  switch (action.toUpperCase()) {
                       case "ADD":
-                         var1.sendMessage(ChatColor.GREEN + "Adding " + var5 + " vote(s) for " + var3[1]);
+-                        var1.sendMessage(ChatColor.GREEN + "Adding " + var5 + " vote(s) for " + var3[1]);
 -                        SchedulerHelper.runAsync(() -> PinataParty.getInstance().increaseVotes(Bukkit.getOfflinePlayer(var3[1]), var6, false));
-+                        PinataParty.runAsync(() -> PinataParty.getInstance().increaseVotes(Bukkit.getOfflinePlayer(var3[1]), var6, false));
++                        sender.sendMessage(ChatColor.GREEN + "Adding " + parsedAmount + " vote(s) for " + args[1]);
++                        Bukkit.getAsyncScheduler().runNow(PinataParty.getInstance(), task -> PinataParty.getInstance().increaseVotes(Bukkit.getOfflinePlayer(args[1]), amount, false));
                          break;
                       case "REMOVE":
-                         var1.sendMessage(ChatColor.GREEN + "Removing " + var5 + " vote(s) for " + var3[1]);
+-                        var1.sendMessage(ChatColor.GREEN + "Removing " + var5 + " vote(s) for " + var3[1]);
 -                        SchedulerHelper.runAsync(() -> PinataParty.getInstance().decreaseVotes(Bukkit.getOfflinePlayer(var3[1]), var6));
-+                        PinataParty.runAsync(() -> PinataParty.getInstance().decreaseVotes(Bukkit.getOfflinePlayer(var3[1]), var6));
++                        sender.sendMessage(ChatColor.GREEN + "Removing " + parsedAmount + " vote(s) for " + args[1]);
++                        Bukkit.getAsyncScheduler().runNow(PinataParty.getInstance(), task -> PinataParty.getInstance().decreaseVotes(Bukkit.getOfflinePlayer(args[1]), amount));
                          break;
                       case "SET":
-                         var1.sendMessage(ChatColor.GREEN + "Setting " + var5 + " vote(s) for " + var3[1]);
+-                        var1.sendMessage(ChatColor.GREEN + "Setting " + var5 + " vote(s) for " + var3[1]);
 -                        SchedulerHelper.runAsync(() -> PinataParty.getInstance().setVotes(Bukkit.getOfflinePlayer(var3[1]), var6));
-+                        PinataParty.runAsync(() -> PinataParty.getInstance().setVotes(Bukkit.getOfflinePlayer(var3[1]), var6));
++                        sender.sendMessage(ChatColor.GREEN + "Setting " + parsedAmount + " vote(s) for " + args[1]);
++                        Bukkit.getAsyncScheduler().runNow(PinataParty.getInstance(), task -> PinataParty.getInstance().setVotes(Bukkit.getOfflinePlayer(args[1]), amount));
                    }
  
                    return true;
+                } else {
+-                  var1.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + var3[3] + ")");
+-                  var1.sendMessage(ChatColor.RED + "Usage: /pp modifyvote <player> <add/remove/set> <amount>");
++                  sender.sendMessage(ChatColor.RED + "INVALID NUMBER. (" + args[3] + ")");
++                  sender.sendMessage(ChatColor.RED + "Usage: /pp modifyvote <player> <add/remove/set> <amount>");
+                   return true;
+                }
+             }
+          }
+       } else {
+-         var1.sendMessage(
++         sender.sendMessage(
+             ChatColor.DARK_GRAY
+                + ""
+                + ChatColor.STRIKETHROUGH
+@@ -285,26 +284,26 @@
+                + ChatColor.STRIKETHROUGH
+                + "]------------------"
+          );
+-         var1.sendMessage(ChatColor.LIGHT_PURPLE + "/pp summon " + ChatColor.WHITE + "summons a pinata at your location.");
+-         var1.sendMessage(ChatColor.LIGHT_PURPLE + "/pp spawn <location> " + ChatColor.WHITE + "summons a pinata at a specific location.");
+-         var1.sendMessage(ChatColor.LIGHT_PURPLE + "/pp spawn <loc1/loc2/loc3/...> " + ChatColor.WHITE + "... at a random location.");
+-         var1.sendMessage(ChatColor.LIGHT_PURPLE + "/pp spawn <player> " + ChatColor.WHITE + "... at a player's location.");
+-         var1.sendMessage(ChatColor.LIGHT_PURPLE + "/pp spawn <player1/player2/...> " + ChatColor.WHITE + "... at a random player's location.");
+-         var1.sendMessage(ChatColor.LIGHT_PURPLE + "/pp killall " + ChatColor.WHITE + "kills all pinatas.");
+-         var1.sendMessage(ChatColor.LIGHT_PURPLE + "/pp reload " + ChatColor.WHITE + "reloads the plugin.");
+-         var1.sendMessage(ChatColor.LIGHT_PURPLE + "/pp testvote <player> [amount] " + ChatColor.WHITE + "simulate vote(s) for a player with votifier.");
+-         var1.sendMessage(
++         sender.sendMessage(ChatColor.LIGHT_PURPLE + "/pp summon " + ChatColor.WHITE + "summons a pinata at your location.");
++         sender.sendMessage(ChatColor.LIGHT_PURPLE + "/pp spawn <location> " + ChatColor.WHITE + "summons a pinata at a specific location.");
++         sender.sendMessage(ChatColor.LIGHT_PURPLE + "/pp spawn <loc1/loc2/loc3/...> " + ChatColor.WHITE + "... at a random location.");
++         sender.sendMessage(ChatColor.LIGHT_PURPLE + "/pp spawn <player> " + ChatColor.WHITE + "... at a player's location.");
++         sender.sendMessage(ChatColor.LIGHT_PURPLE + "/pp spawn <player1/player2/...> " + ChatColor.WHITE + "... at a random player's location.");
++         sender.sendMessage(ChatColor.LIGHT_PURPLE + "/pp killall " + ChatColor.WHITE + "kills all pinatas.");
++         sender.sendMessage(ChatColor.LIGHT_PURPLE + "/pp reload " + ChatColor.WHITE + "reloads the plugin.");
++         sender.sendMessage(ChatColor.LIGHT_PURPLE + "/pp testvote <player> [amount] " + ChatColor.WHITE + "simulate vote(s) for a player with votifier.");
++         sender.sendMessage(
+             ChatColor.LIGHT_PURPLE + "/pp addvote <player> [amount] " + ChatColor.WHITE + "simulate vote(s) for a player directly, skipping votifier."
+          );
+-         var1.sendMessage(ChatColor.LIGHT_PURPLE + "/pp list " + ChatColor.WHITE + "list all the pinatas that are alive.");
+-         var1.sendMessage(
++         sender.sendMessage(ChatColor.LIGHT_PURPLE + "/pp list " + ChatColor.WHITE + "list all the pinatas that are alive.");
++         sender.sendMessage(
+             ChatColor.LIGHT_PURPLE
+                + "/pp modifyvote <player> <add/remove/set> <amount> "
+                + ChatColor.WHITE
+                + "add/remove/set the player's vote count. Does not give rewards."
+          );
+-         var1.sendMessage(ChatColor.LIGHT_PURPLE + "/pp " + ChatColor.WHITE + "shows the help page.");
+-         var1.sendMessage(ChatColor.DARK_GRAY + "" + ChatColor.STRIKETHROUGH + "-----------------------------------------------------");
++         sender.sendMessage(ChatColor.LIGHT_PURPLE + "/pp " + ChatColor.WHITE + "shows the help page.");
++         sender.sendMessage(ChatColor.DARK_GRAY + "" + ChatColor.STRIKETHROUGH + "-----------------------------------------------------");
+          return true;
+       }
+    }
 @@ -314,7 +313,7 @@
           return null;
        }

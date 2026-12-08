@@ -1,12 +1,18 @@
-Subject: CommandReader: SchedulerHelper calls replaced with direct Folia API
+Subject: CommandReader: direct Folia API at call sites
 
-Console command dispatch goes through PinataParty.dispatchConsoleCommand (global thread on Folia) as before.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 
 ---
 diff --git a/me/hexedhero/pp/objects/CommandReader.java b/me/hexedhero/pp/objects/CommandReader.java
 --- a/me/hexedhero/pp/objects/CommandReader.java
 +++ b/me/hexedhero/pp/objects/CommandReader.java
-@@ -9,7 +9,6 @@
+@@ -1,4 +1,5 @@
+ package me.hexedhero.pp.objects;
++import org.bukkit.Bukkit;
+ 
+ import com.google.common.base.Preconditions;
+ import java.util.Collection;
+@@ -9,7 +10,6 @@
  import java.util.Set;
  import me.hexedhero.pp.PinataParty;
  import me.hexedhero.pp.utils.Common;
@@ -14,21 +20,53 @@ diff --git a/me/hexedhero/pp/objects/CommandReader.java b/me/hexedhero/pp/object
  import org.bukkit.configuration.ConfigurationSection;
  import org.bukkit.entity.Player;
  import org.jetbrains.annotations.Nullable;
-@@ -113,7 +112,7 @@
-                   if (var6 != null && !var6.trim().isEmpty()) {
-                      String var7 = PinataParty.getInstance().getPlaceholderParser().parse(var1, var6);
-                      if (var7 != null && !var7.trim().isEmpty()) {
+@@ -93,35 +93,35 @@
+          return CommandReader.RANDOM.nextDouble() < this.chance;
+       }
+ 
+-      public boolean dispatchCommands(Player var1, boolean var2) {
++      public boolean dispatchCommands(Player player, boolean offlineVote) {
+          if (this.rollChance()) {
+-            if (var1 != null && !this.permission.isEmpty() && !var1.hasPermission(this.permission)) {
++            if (player != null && !this.permission.isEmpty() && !player.hasPermission(this.permission)) {
+                return true;
+             }
+ 
+-            if (var1 != null && this.ignoreVanish && Common.isPlayerVanished(var1)) {
++            if (player != null && this.ignoreVanish && Common.isPlayerVanished(player)) {
+                return true;
+             }
+ 
+-            if (var2 && this.ignoreOfflineVote) {
++            if (offlineVote && this.ignoreOfflineVote) {
+                return true;
+             }
+ 
+             if (!this.commands.isEmpty()) {
+                if (this.randomLine) {
+-                  String var6 = this.commands.get(CommandReader.RANDOM.nextInt(this.commands.size()));
+-                  if (var6 != null && !var6.trim().isEmpty()) {
+-                     String var7 = PinataParty.getInstance().getPlaceholderParser().parse(var1, var6);
+-                     if (var7 != null && !var7.trim().isEmpty()) {
 -                        SchedulerHelper.dispatchConsoleCommand(var7);
-+                        PinataParty.dispatchConsoleCommand(var7);
++                  String randomCommand = this.commands.get(CommandReader.RANDOM.nextInt(this.commands.size()));
++                  if (randomCommand != null && !randomCommand.trim().isEmpty()) {
++                     String parsedRandomCommand = PinataParty.getInstance().getPlaceholderParser().parse(player, randomCommand);
++                     if (parsedRandomCommand != null && !parsedRandomCommand.trim().isEmpty()) {
++                        Bukkit.getGlobalRegionScheduler().execute(PinataParty.getInstance(), () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsedRandomCommand));
                       }
                    }
                 } else {
-@@ -121,7 +120,7 @@
-                      if (var4 != null && !var4.trim().isEmpty()) {
-                         String var5 = PinataParty.getInstance().getPlaceholderParser().parse(var1, var4);
-                         if (var5 != null && !var5.trim().isEmpty()) {
+-                  for (String var4 : this.commands) {
+-                     if (var4 != null && !var4.trim().isEmpty()) {
+-                        String var5 = PinataParty.getInstance().getPlaceholderParser().parse(var1, var4);
+-                        if (var5 != null && !var5.trim().isEmpty()) {
 -                           SchedulerHelper.dispatchConsoleCommand(var5);
-+                           PinataParty.dispatchConsoleCommand(var5);
++                  for (String commandLine : this.commands) {
++                     if (commandLine != null && !commandLine.trim().isEmpty()) {
++                        String parsedCommand = PinataParty.getInstance().getPlaceholderParser().parse(player, commandLine);
++                        if (parsedCommand != null && !parsedCommand.trim().isEmpty()) {
++                           Bukkit.getGlobalRegionScheduler().execute(PinataParty.getInstance(), () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsedCommand));
                          }
                       }
                    }

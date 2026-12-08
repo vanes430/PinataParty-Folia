@@ -1,6 +1,6 @@
-Subject: VotifierListener: SchedulerHelper calls replaced with direct Folia API
+Subject: VotifierListener: direct Folia API at call sites
 
-Vote handling hops to the global region scheduler via PinataParty.runGlobal as before.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 
 ---
 diff --git a/me/hexedhero/pp/listeners/VotifierListener.java b/me/hexedhero/pp/listeners/VotifierListener.java
@@ -19,7 +19,7 @@ diff --git a/me/hexedhero/pp/listeners/VotifierListener.java b/me/hexedhero/pp/l
           if (var2 != null && !var2.trim().isEmpty()) {
              Vote var3 = var1.getVote();
 -            SchedulerHelper.runGlobal(() -> {
-+            PinataParty.runGlobal(() -> {
++            Bukkit.getGlobalRegionScheduler().execute(PinataParty.getInstance(), () -> {
                 VoteReceivedEvent var2x = new VoteReceivedEvent(var3);
                 Bukkit.getPluginManager().callEvent(var2x);
                 if (!var2x.isCancelled()) {

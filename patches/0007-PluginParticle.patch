@@ -1,25 +1,31 @@
-Subject: PluginParticle: SchedulerHelper calls replaced with direct Folia API
+Subject: PluginParticle: direct Folia API at call sites
 
-Particle bursts hop to the location's region via PinataParty.runAtLocation as before.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 
 ---
 diff --git a/me/hexedhero/pp/objects/PluginParticle.java b/me/hexedhero/pp/objects/PluginParticle.java
 --- a/me/hexedhero/pp/objects/PluginParticle.java
 +++ b/me/hexedhero/pp/objects/PluginParticle.java
-@@ -1,7 +1,6 @@
+@@ -1,7 +1,7 @@
  package me.hexedhero.pp.objects;
  
  import me.hexedhero.pp.PinataParty;
 -import me.hexedhero.pp.utils.SchedulerHelper;
++import org.bukkit.Bukkit;
  import org.bukkit.Location;
  import org.bukkit.Particle;
  
-@@ -27,7 +26,7 @@
+@@ -25,10 +25,10 @@
+       }
+    }
  
-    public void send(Location var1) {
+-   public void send(Location var1) {
++   public void send(Location location) {
        if (this.particle != null) {
 -         SchedulerHelper.runAtLocation(
-+         PinataParty.runAtLocation(
-             var1, () -> var1.getWorld().spawnParticle(this.particle, var1, this.amount, this.xSpread, this.ySpread, this.zSpread, this.speed)
+-            var1, () -> var1.getWorld().spawnParticle(this.particle, var1, this.amount, this.xSpread, this.ySpread, this.zSpread, this.speed)
++         Bukkit.getRegionScheduler().execute(
++            PinataParty.getInstance(), location, () -> location.getWorld().spawnParticle(this.particle, location, this.amount, this.xSpread, this.ySpread, this.zSpread, this.speed)
           );
        }
+    }

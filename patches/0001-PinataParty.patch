@@ -1,21 +1,20 @@
-Subject: PinataParty: direct Folia schedulers on the main class, no FoliaLib/bStats/update-checker
+Subject: PinataParty: direct Folia API at call sites, no FoliaLib/bStats/update-checker
 
-The shaded FoliaLib copy is removed entirely (untrusted wrapper layer); its SchedulerHelper facade is dissolved into static direct-Folia helpers on this main class (global/region/entity/async schedulers, teleportAsync, safeTicks minimum 1-tick clamp), keeping the same call signatures. bStats startup is removed (the bundled copy schedules through the Bukkit scheduler, which throws on Folia) and the daily update-checker task is no longer scheduled, matching the AdvancedEnchantments patch policy for personal servers. MIGRATE: FoliaLib -> direct Folia API. DROP: bStats, update checker.
+The shaded FoliaLib copy is removed entirely (untrusted wrapper layer). SchedulerHelper is dissolved: all scheduling is direct Folia API at the call sites (region/entity/global/async schedulers, teleportAsync, minimum 1-tick clamp where a delay is computed). bStats startup is removed (the bundled copy schedules through the Bukkit scheduler, which throws on Folia) and the daily update-checker task is no longer scheduled, matching the AdvancedEnchantments patch policy for personal servers. MIGRATE: FoliaLib -> direct Folia API. DROP: bStats, update checker.
 
 ---
 diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
 --- a/me/hexedhero/pp/PinataParty.java
 +++ b/me/hexedhero/pp/PinataParty.java
-@@ -7,6 +7,8 @@
+@@ -7,6 +7,7 @@
  import java.util.List;
  import java.util.Random;
  import java.util.concurrent.CopyOnWriteArrayList;
 +import java.util.concurrent.TimeUnit;
-+import java.util.function.Consumer;
  import java.util.concurrent.atomic.AtomicInteger;
  import java.util.concurrent.atomic.AtomicLong;
  import me.hexedhero.pp.commands.PinataPartyCommand;
-@@ -24,15 +26,12 @@
+@@ -24,15 +25,12 @@
  import me.hexedhero.pp.objects.PluginParticle;
  import me.hexedhero.pp.objects.PluginSound;
  import me.hexedhero.pp.objects.YMLFile;
@@ -31,17 +30,15 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
  import me.hexedhero.pp.utils.VersionHelper;
  import me.hexedhero.pp.utils.placeholders.BuiltInParser;
  import me.hexedhero.pp.utils.placeholders.IPlaceholderParser;
-@@ -40,7 +39,9 @@
- import net.milkbowl.vault.economy.Economy;
+@@ -41,6 +39,7 @@
  import org.apache.commons.lang.math.RandomUtils;
  import org.bukkit.Bukkit;
-+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
  import org.bukkit.Location;
 +import org.bukkit.entity.Entity;
  import org.bukkit.OfflinePlayer;
  import org.bukkit.World;
  import org.bukkit.entity.Player;
-@@ -125,6 +126,10 @@
+@@ -125,6 +124,10 @@
        instance = this;
     }
  
@@ -52,28 +49,31 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
     public void onEnable() {
        loadConfig0();
        if (!VersionHelper.isRunningVersionSameOrNewer("1.13.0")) {
-@@ -137,8 +142,7 @@
+@@ -137,8 +140,7 @@
           Bukkit.getPluginManager().disablePlugin(getInstance());
        } else {
           long var1 = System.nanoTime();
 -         SchedulerHelper.initialize(this);
 -         Common.tellConsole(true, "&aScheduling for %implementation%".replace("%implementation%", SchedulerHelper.getImplementationName()));
-+         Common.tellConsole(true, "&aScheduling for %implementation%".replace("%implementation%", getImplementationName()));
++         Common.tellConsole(true, "&aScheduling for %implementation%".replace("%implementation%", Bukkit.getServer().getName()));
           Common.tellConsole(true, "Loading data...");
           this.saveDefaultConfig();
           Common.tellConsole(true, "Registering hooks...");
-@@ -214,17 +218,15 @@
+@@ -213,18 +215,16 @@
+          this.money.set(this.dataFile.getConfig().getLong("money"));
           Common.tellConsole(true, "Starting tasks...");
           if (this.getConfig().getBoolean("save-task")) {
-             int var7 = this.getConfig().getInt("save-timer") * 20;
+-            int var7 = this.getConfig().getInt("save-timer") * 20;
 -            SchedulerHelper.runTimerAsync(new SaveDataTask(), var7, var7);
-+            runTimerAsync(new SaveDataTask(), var7, var7);
++            int savePeriodTicks = this.getConfig().getInt("save-timer") * 20;
++            Bukkit.getAsyncScheduler().runAtFixedRate(getInstance(), task -> new SaveDataTask().run(), Math.max(1L, savePeriodTicks) * 50L, Math.max(1L, savePeriodTicks) * 50L, TimeUnit.MILLISECONDS);
           }
  
           if (this.getConfig().getBoolean("vote-reminder")) {
-             int var10 = this.getConfig().getInt("vote-reminder-timer") * 20;
+-            int var10 = this.getConfig().getInt("vote-reminder-timer") * 20;
 -            SchedulerHelper.runTimerAsync(new VoteReminderTask(), var10, var10);
-+            runTimerAsync(new VoteReminderTask(), var10, var10);
++            int votePeriodTicks = this.getConfig().getInt("vote-reminder-timer") * 20;
++            Bukkit.getAsyncScheduler().runAtFixedRate(getInstance(), task -> new VoteReminderTask().run(), Math.max(1L, votePeriodTicks) * 50L, Math.max(1L, votePeriodTicks) * 50L, TimeUnit.MILLISECONDS);
           }
  
 -         SchedulerHelper.runTimerAsync(new UpdateCheckerTask(), 0L, 1728000L);
@@ -82,124 +82,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
           Common.tellConsole(
              true,
              "&aPlugin registered to %plugin_purchaser% | %plugin_nonce%"
-@@ -235,6 +237,116 @@
-       }
-    }
- 
-+   private static final boolean FOLIA = isFoliaServer();
-+
-+   private static boolean isFoliaServer() {
-+      try {
-+         Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
-+         return true;
-+      } catch (ClassNotFoundException ignored) {
-+         return false;
-+      }
-+   }
-+
-+   public static boolean isFolia() {
-+      return FOLIA;
-+   }
-+
-+   public static String getImplementationName() {
-+      return Bukkit.getServer().getName();
-+   }
-+
-+   private static long safeTicks(long ticks) {
-+      return Math.max(1L, ticks);
-+   }
-+
-+   public static void runAtLocation(Location location, Runnable runnable) {
-+      if (Bukkit.isOwnedByCurrentRegion(location)) {
-+         runnable.run();
-+      } else {
-+         Bukkit.getRegionScheduler().execute(getInstance(), location, runnable);
-+      }
-+   }
-+
-+   public static void runAtEntity(Entity entity, Runnable runnable) {
-+      if (Bukkit.isOwnedByCurrentRegion(entity)) {
-+         runnable.run();
-+      } else {
-+         entity.getScheduler().run(getInstance(), task -> runnable.run(), null);
-+      }
-+   }
-+
-+   public static void runGlobal(Runnable runnable) {
-+      Bukkit.getGlobalRegionScheduler().execute(getInstance(), runnable);
-+   }
-+
-+   public static void runAsync(Runnable runnable) {
-+      Bukkit.getAsyncScheduler().runNow(getInstance(), task -> runnable.run());
-+   }
-+
-+   public static void runAtLocationLater(Location location, Runnable runnable, long delayTicks) {
-+      Bukkit.getRegionScheduler().runDelayed(getInstance(), location, task -> runnable.run(), safeTicks(delayTicks));
-+   }
-+
-+   public static void runAtEntityLater(Entity entity, Runnable runnable, long delayTicks) {
-+      if (entity.isValid()) {
-+         try {
-+            entity.getScheduler().runDelayed(getInstance(), task -> runnable.run(), null, safeTicks(delayTicks));
-+         } catch (Throwable ignored) {
-+         }
-+      }
-+   }
-+
-+   public static void runAtLocationTimer(Location location, Consumer<ScheduledTask> taskConsumer, long delayTicks, long periodTicks) {
-+      Bukkit.getRegionScheduler().runAtFixedRate(getInstance(), location, taskConsumer, safeTicks(delayTicks), safeTicks(periodTicks));
-+   }
-+
-+   public static boolean runAtEntityTimer(Entity entity, Consumer<ScheduledTask> taskConsumer, Runnable retired, long delayTicks, long periodTicks) {
-+      if (!entity.isValid()) {
-+         return false;
-+      }
-+
-+      try {
-+         entity.getScheduler().runAtFixedRate(getInstance(), taskConsumer, retired, safeTicks(delayTicks), safeTicks(periodTicks));
-+         return true;
-+      } catch (Throwable ignored) {
-+         return false;
-+      }
-+   }
-+
-+   public static ScheduledTask runTimerAsync(Runnable runnable, long delayTicks, long periodTicks) {
-+      return Bukkit.getAsyncScheduler().runAtFixedRate(getInstance(), task -> runnable.run(), safeTicks(delayTicks) * 50L, safeTicks(periodTicks) * 50L, TimeUnit.MILLISECONDS);
-+   }
-+
-+   public static void cancel(ScheduledTask task) {
-+      if (task != null) {
-+         try {
-+            task.cancel();
-+         } catch (Throwable ignored) {
-+         }
-+      }
-+   }
-+
-+   public static void teleportAsync(Entity entity, Location location) {
-+      if (isFolia()) {
-+         entity.teleportAsync(location);
-+      } else {
-+         entity.teleport(location);
-+      }
-+   }
-+
-+   public static void teleport(Entity entity, Location location) {
-+      teleportAsync(entity, location);
-+   }
-+
-+   public static void dispatchConsoleCommand(String command) {
-+      if (isFolia()) {
-+         runGlobal(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
-+      } else {
-+         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
-+      }
-+   }
-+
-    public void onDisable() {
-       long var1 = System.nanoTime();
-       Common.tellConsole(true, "Removing %amount% active pinatas...".replace("%amount%", Integer.toString(this.pinatas.size())));
-@@ -244,7 +356,6 @@
+@@ -244,7 +244,6 @@
        Common.tellConsole(true, "Saving data...");
        this.saveData();
        Common.tellConsole(true, "Stopping tasks...");
@@ -207,24 +90,61 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
        Common.tellConsole(
           true,
           "&aDone and disabled in %time%ms".replace("%time%", Common.nanosToMillis(System.nanoTime() - var1)),
-@@ -387,7 +498,7 @@
+@@ -387,19 +386,19 @@
           }
  
           this.removeQueue(var1);
 -         SchedulerHelper.runAsync(() -> this.saveData());
-+         runAsync(() -> this.saveData());
++         Bukkit.getAsyncScheduler().runNow(getInstance(), task -> this.saveData());
           new PluginSound("vote-effects.sound").send(var1, true);
           new PluginParticle("vote-effects.particle").send(var1.getLocation().add(0.0, 1.0, 0.0));
        }
-@@ -397,9 +508,9 @@
-       for (int var3 = 0; var3 < var2; var3++) {
-          Player var4 = Common.getPlayerExact(var1);
-          if (var4 == null) {
+    }
+ 
+-   public void addVote(String var1, int var2) {
+-      for (int var3 = 0; var3 < var2; var3++) {
+-         Player var4 = Common.getPlayerExact(var1);
+-         if (var4 == null) {
 -            SchedulerHelper.runAsync(() -> {
-+            runAsync(() -> {
-                OfflinePlayer var2x = Bukkit.getOfflinePlayer(var1);
+-               OfflinePlayer var2x = Bukkit.getOfflinePlayer(var1);
 -               SchedulerHelper.runGlobal(() -> {
-+               runGlobal(() -> {
++   public void addVote(String playerName, int amount) {
++      for (int i = 0; i < amount; i++) {
++         Player player = Common.getPlayerExact(playerName);
++         if (player == null) {
++            Bukkit.getAsyncScheduler().runNow(getInstance(), task -> {
++               OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
++               Bukkit.getGlobalRegionScheduler().execute(getInstance(), () -> {
                    if (getInstance().getConfig().getBoolean("offline-voting.enabled")) {
                       if (getInstance().getConfig().getBoolean("offline-voting.increase-pinata-vote")) {
                          getInstance().addVotes(1);
+@@ -407,8 +406,8 @@
+                      }
+ 
+                      if (getInstance().getConfig().getBoolean("offline-voting.queue-commands")) {
+-                        getInstance().addQueue(var2x);
+-                        Common.tellConsole(true, "%player% is offline, adding vote to queue.".replace("%player%", var1));
++                        getInstance().addQueue(offlinePlayer);
++                        Common.tellConsole(true, "%player% is offline, adding vote to queue.".replace("%player%", playerName));
+                      }
+                   }
+                });
+@@ -416,12 +415,12 @@
+          } else {
+             getInstance().addVotes(1);
+             this.checkForAutoSummon();
+-            getInstance().increaseVotes(var4, 1, true);
+-            new CommandReader("player-vote").dispatchCommands(var4, false, null);
+-            new CumulativeReader(var4).check();
+-            if (!Common.isPlayerVanished(var4)) {
+-               new PluginSound("vote-effects.sound").send(var4, true);
+-               new PluginParticle("vote-effects.particle").send(var4.getLocation().add(0.0, 1.0, 0.0));
++            getInstance().increaseVotes(player, 1, true);
++            new CommandReader("player-vote").dispatchCommands(player, false, null);
++            new CumulativeReader(player).check();
++            if (!Common.isPlayerVanished(player)) {
++               new PluginSound("vote-effects.sound").send(player, true);
++               new PluginParticle("vote-effects.particle").send(player.getLocation().add(0.0, 1.0, 0.0));
+             }
+          }
+       }

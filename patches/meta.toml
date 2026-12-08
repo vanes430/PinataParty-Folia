@@ -7,62 +7,62 @@
 # targets on every generation — formatting here is canonical, don't fight it.
 
 [entries."me/hexedhero/pp/PinataParty.java"]
-subject = "PinataParty: direct Folia schedulers on the main class, no FoliaLib/bStats/update-checker"
+subject = "PinataParty: direct Folia API at call sites, no FoliaLib/bStats/update-checker"
 body = """
-The shaded FoliaLib copy is removed entirely (untrusted wrapper layer); its SchedulerHelper facade is dissolved into static direct-Folia helpers on this main class (global/region/entity/async schedulers, teleportAsync, safeTicks minimum 1-tick clamp), keeping the same call signatures. bStats startup is removed (the bundled copy schedules through the Bukkit scheduler, which throws on Folia) and the daily update-checker task is no longer scheduled, matching the AdvancedEnchantments patch policy for personal servers. MIGRATE: FoliaLib -> direct Folia API. DROP: bStats, update checker.
+The shaded FoliaLib copy is removed entirely (untrusted wrapper layer). SchedulerHelper is dissolved: all scheduling is direct Folia API at the call sites (region/entity/global/async schedulers, teleportAsync, minimum 1-tick clamp where a delay is computed). bStats startup is removed (the bundled copy schedules through the Bukkit scheduler, which throws on Folia) and the daily update-checker task is no longer scheduled, matching the AdvancedEnchantments patch policy for personal servers. MIGRATE: FoliaLib -> direct Folia API. DROP: bStats, update checker.
 """
 
 [entries."me/hexedhero/pp/commands/PinataPartyCommand.java"]
-subject = "PinataPartyCommand: SchedulerHelper calls replaced with direct Folia API"
+subject = "PinataPartyCommand: direct Folia API at call sites"
 body = """
-SchedulerHelper facade dissolved into PinataParty; vote-count mutations keep their async hop via PinataParty.runAsync.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 """
 
 [entries."me/hexedhero/pp/entities/Pinata.java"]
-subject = "Pinata: ScheduledTask instead of FoliaLib WrappedTask"
+subject = "Pinata: ScheduledTask instead of FoliaLib WrappedTask, direct Folia calls"
 body = """
-Countdown/tick timer fields and the tickCountdown callback switch from the FoliaLib WrappedTask type to Paper's ScheduledTask; all SchedulerHelper calls are retargeted to the direct-Folia helpers on PinataParty. No behavior change.
+Countdown/tick timer fields and the tickCountdown callback switch from the FoliaLib WrappedTask type to Paper's ScheduledTask; all scheduling calls are inlined to direct Folia API at the call sites. No behavior change.
 """
 
 [entries."me/hexedhero/pp/listeners/VotifierListener.java"]
-subject = "VotifierListener: SchedulerHelper calls replaced with direct Folia API"
+subject = "VotifierListener: direct Folia API at call sites"
 body = """
-Vote handling hops to the global region scheduler via PinataParty.runGlobal as before.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 """
 
 [entries."me/hexedhero/pp/objects/CommandReader.java"]
-subject = "CommandReader: SchedulerHelper calls replaced with direct Folia API"
+subject = "CommandReader: direct Folia API at call sites"
 body = """
-Console command dispatch goes through PinataParty.dispatchConsoleCommand (global thread on Folia) as before.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 """
 
 [entries."me/hexedhero/pp/objects/CumulativeReader.java"]
-subject = "CumulativeReader: SchedulerHelper calls replaced with direct Folia API"
+subject = "CumulativeReader: direct Folia API at call sites"
 body = """
-Console command dispatch goes through PinataParty.dispatchConsoleCommand (global thread on Folia) as before.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 """
 
 [entries."me/hexedhero/pp/objects/PluginParticle.java"]
-subject = "PluginParticle: SchedulerHelper calls replaced with direct Folia API"
+subject = "PluginParticle: direct Folia API at call sites"
 body = """
-Particle bursts hop to the location's region via PinataParty.runAtLocation as before.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 """
 
 [entries."me/hexedhero/pp/objects/PluginSound.java"]
-subject = "PluginSound: SchedulerHelper calls replaced with direct Folia API"
+subject = "PluginSound: direct Folia API at call sites"
 body = """
-Sound playback hops to the entity/location region via PinataParty helpers as before.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 """
 
 [entries."me/hexedhero/pp/tasks/VoteReminderTask.java"]
-subject = "VoteReminderTask: SchedulerHelper calls replaced with direct Folia API"
+subject = "VoteReminderTask: direct Folia API at call sites"
 body = """
-Per-player reminders hop to each player's entity scheduler via PinataParty.runAtEntity as before.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 """
 
 [entries."me/hexedhero/pp/utils/GlowHelper.java"]
-subject = "GlowHelper: SchedulerHelper calls replaced with direct Folia API"
+subject = "GlowHelper: direct Folia API at call sites"
 body = """
-Team unregistration hops to the global region scheduler via PinataParty.runGlobal as before.
+The FoliaLib-backed SchedulerHelper wrapper is dissolved; scheduling calls are inlined to direct Folia API (region/entity/global/async schedulers) at every call site. Repetition over indirection. No behavior change.
 """
 
