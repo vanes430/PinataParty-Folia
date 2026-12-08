@@ -94,8 +94,8 @@ tasks.named<Jar>("jar") {
     // Layer 1: Original JAR minus patched/removed classes
     from(extractDir) {
         // Drop the shaded FoliaLib/bStats trees entirely (not even empty dir entries)
-        exclude("me/hexedhero/pp/shaded/folialib/**")
-        exclude("me/hexedhero/pp/shaded/bstats/**")
+        exclude("me/hexedhero/pp/shaded")
+        exclude("me/hexedhero/pp/shaded/**")
         (patchedFiles + removedFiles).forEach {
             val classPath = it.replace(".java", ".class")
             exclude(classPath)
