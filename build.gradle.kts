@@ -60,6 +60,9 @@ val patchedFiles = scriptOutput("patched-files").lines().filter { it.isNotBlank(
 // Removed classes — original-jar copies excluded from Layer 1 entirely (feature removed)
 val removedFiles = scriptOutput("removed-files").lines().filter { it.isNotBlank() }
 
+// Resource override paths (Layer 3) — excluded from Layer 1 so overrides actually win
+val resourceOverrides = scriptOutput("resource-overrides").lines().filter { it.isNotBlank() }.toSet()
+
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 
@@ -101,8 +104,12 @@ tasks.named<Jar>("jar") {
             exclude(classPath)
             exclude(classPath.replace(".class", "\$*.class"))
         }
+        resourceOverrides.forEach { exclude(it) }
     }
 
     // Layer 2: Patched classes (compiled versions override originals)
     from(patchedClassesDir)
+
+    // Layer 3: Resource overrides (split config files)
+    from("resources")
 }

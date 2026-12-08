@@ -1,0 +1,48 @@
+
+# In-game messages.
+# Set to "" for no message.
+language:
+
+    no-permission: '&cYou don''t have enough permissions.'
+    hit-permission: '&cYou don''t have permission to hit this pinata.'
+    incorrect-material: '&cYou don''t have the correct item to hit the pinata!'
+    spawn: '&eA pinata just spawned at %x%, %y%, %z% in %world%.'
+    die: '&eThe pinata was destroyed!'
+    
+    pinata:
+    
+        teleport: '&eThe pinata teleported at &c&l%x%&e - &c&l%y%&e - &c&l%z%&e!'
+        # Use <rainbow> to make it flashy.
+        name: '&7» <rainbow>&lPINATA! &7«'
+        hits-left: '&c&l%hit% hit%s% left!'
+        # The name for the boss bar.
+        # Use <rainbow> to make it flashy.
+        boss-bar: '<rainbow>&lPINATA: %hit% HIT%S% LEFT'
+        countdown: '<rainbow>&l%time% SECONDS TILL PINATAPARTY'
+        need-to-vote: '&cYou cannot hit the Pinata since you haven''t voted recently!'
+    
+    money-pool:
+    
+        check: '&eThe pinata pool is currently &6$%current% &e/ &6$%needed%'
+        not-enough: '&cYou don''t have enough money: you need $%more% more.'
+        put: '&eYou successfully put &6$%money%&e in the pool.'
+        cooldown:
+            pool: '&eThe pinata pool is &bregenerating&e, please wait &6%left%&e seconds!'
+            player: '&eThis command is on cooldown, please wait &6%left%&e seconds!'
+        invalid:
+            invalid: '&c%arg% is not a valid number.'
+            min-max: '&cMake sure you specify an amount between %min% and %max%.'
+
+    # The message for the reminder message send every x seconds.
+    vote-reminder:
+    - "&2Hey &2&l%player%"
+    - "&aYou haven't voted recently! You can do &a&l/vote &aand get cool rewards for helping the server you play on!"
+    
+    # The message for when someone does the /vote command.
+    vote-command:
+    - "&a&lVoting will you get special rewards!"
+    - " "
+    - "&2Link 1: https://www.example.com/my-server"
+    - "&aLink 2: https://www.example.com/my-server"
+    - "&2Link 3: https://www.example.com/my-server"
+    - "&aLink 4: https://www.example.com/my-server"

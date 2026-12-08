@@ -1,0 +1,50 @@
+
+# Messages for the placeholders in case you want to change them.
+# Reminder for the placeholder format: %pinataparty_<a_key_below>%
+# e.g %pinataparty_votes_total%
+#
+# This is also just a nice list instead of visting the plugin's page.
+placeholders:
+
+   # PinataParty placeholders
+   votes_left: "%amount%"
+   votes_needed: "%amount%"
+   current_votes: "%amount%"
+   is_active: "%value%"
+   active_count: "%amount%"
+   
+   # PinataPool placeholders
+   money_left: "%amount%"
+   money_needed: "%amount%"
+   current_money: "%amount%"
+   
+   # Player placeholders
+   votes_total: "%amount%"
+   votes_queued: "%amount%"
+   votes_total_and_queued: "%amount%"
+   last_vote_time: "%time%"
+   next_vote_time: "%time%"
+   last_vote_time_formatted:
+      
+      # The format for the placeholder when there is a time
+      # Follows https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html
+      format: "MM:dd:yyyy HH:mm:ss"
+      # When the player has never voted before
+      never-voted: "&cYou've never voted before!"
+
+   next_vote_time_formatted:
+      
+      # The format for the placeholder when there is a time
+      # Follows https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html
+      format: "MM:dd:yyyy HH:mm:ss"
+      # When the player has never voted before
+      never-voted: "&cYou've never voted before!"
+
+   next_vote_time_countdown:
+      
+      # Only allows HH mm and ss
+      # When the player has voted and is now showing a countdown to the next time when they can (24 hours from last vote)
+      # Follows https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html
+      cooldown: "HH:mm:ss"
+      # When the player can vote or hasn't voted before
+      can-vote: "&a&lVote for rewards! /Vote"

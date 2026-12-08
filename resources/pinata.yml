@@ -1,0 +1,164 @@
+
+# Pinata characteristics.
+pinata:
+
+    # Makes <rainbow> in the Pinata's name use hex colors
+    # and makes it completely smooth was changing colors.
+    # Only works on 1.16+.
+    smooth-rainbow: true
+    
+    # The boss bar settings for the Pinata.
+    boss-bar:
+       
+       # Should the Pinata have a boss bar?
+       enabled: true
+       
+       # Should the boss bar be shown to everyone or only to players in the same world?
+       global: true
+       
+       # The style for the boss bar (See top of config).
+       style: SEGMENTED_20
+       
+       # The color for the boss bar (See top of config).
+       # Can be RAINBOW to pick a random color each time it updates.
+       # If smooth rainbow is enabled it will pick the color closest to the current rainbow hex.
+       color: RAINBOW
+       
+       # How often should the boss bar update in ticks?
+       update-rates:
+       
+           # The tick rate for updating the title (text) and the progress bar.
+           title: 1
+           # The tick rate for updating the boss bars color only if the color is RAINBOW.
+           color: 2
+
+    # The boss bar that shows for the countdown.
+    countdown:
+    
+       # Should the Pinata have a countdown?
+       enabled: true
+       
+       # Should the boss bar be shown to everyone or only to players in the same world?
+       global: true
+       
+       # The style for the boss bar (See top of config).
+       style: SEGMENTED_20
+       
+       # The color for the boss bar (See top of config).
+       # Can be RAINBOW to pick a random color each time it updates.
+       # If smooth rainbow is enabled it will pick the color closest to the current rainbow hex.
+       color: RAINBOW
+       
+       # The length of the countdown in ticks.
+       length: 100
+
+       # The interval to play the count sound.
+       count-interval: 20
+       
+       # The sounds to play for the countdown.
+       sounds:
+       
+           # NONE to disable
+           # SOUND:VOLUME:PITCH
+           start: BLOCK_NOTE_BLOCK_BIT:0.5:1 # Sound to play at the start of the countdown.
+           count: BLOCK_NOTE_BLOCK_BIT:0.5:0.8 # Sound to play every 1 second of the countdown.
+           end: BLOCK_NOTE_BLOCK_PLING:1:0.8 # Sound to play at 0.0 seconds.
+           
+       # How often should the boss bar update in ticks?
+       update-rates: 
+       
+           # The tick rate for updating the title (text) and the progress bar.
+           title: 1
+           # The tick rate for updating the boss bars color only if the color is RAINBOW.
+           color: 2
+           
+    # Number of hits before the pinata explodes.
+    health: 5
+    # If true it will get the above health and add it self for each player online.
+    # e.g if there is 4 players online and the above is 20 it'll do 20 + (20 x 4) = 100 total health!
+    multiply-health-per-player-online: true
+    # Limit the max health the Pinata can be multiplied to. Set to -1 to disable.
+    max-multiplied-health: -1
+    
+    # The maxmium amount of time the Pinata can stay alive for in seconds, afterwhich will despawn.
+    # Set to -1 to live forever.
+    life-span: -1
+    
+    # Change the color of the Llama.
+    # Use "Random" to pick a random color each Pinata.
+    # Available colors: Brown, Creamy, Gray & White.
+    color: White
+    
+    # Set to false for the Pinata to NOT have its glowing effects.
+    glowing: true
+    # The type of color for the pinata to have.
+    # Use "Random" to pick a random color each Pinata.
+    # Use "Cycle" to cycle between all the colors.
+    # Available colors: Black, Dark Blue, Dark Green, Dark Aqua, Dark Red, Dark Purple
+    # Gold, Gray, Dark Gray, Blue, Green, Aqua, Red, Light Purple, Yellow & White.
+    glow-color: Cycle
+    
+    # Set to false for the Pinata to NOT have its fancy particles.
+    particles: true
+    # The style of particles to use for the Pinata.
+    # Use "Random" to pick a random style each Pinata.
+    # Available styles: Sparks, Salty, Firestorm, Waterworks & Ender Eclipse.
+    particles-style: Sparks
+    
+    # Set to false for the Pinata to NOT have its carpet
+    carpet: true
+    # The type of carpet for the pinata to have.
+    # Use "Random" to pick a random carpet each Pinata.
+    # Use "Cycle" to cycle between all the carpets.
+    # Available carpets: White, Orange, Magenta, Light Blue, Yellow, Lime,
+    # Pink, Gray, Light Gray, Cyan, Purple, Blue, Brown, Green, Red & Black.
+    carpet-type: Cycle
+    
+    # Set to false for the Pinata to NOT have its chest
+    chest: false
+    
+    # NONE to disable.
+    # SOUND:VOLUME:PITCH
+    hit-sound: BLOCK_SAND_BREAK:1:1
+    
+    # Should the Pinata be allowed to move?
+    allow-movement: true
+    # Pinata's speed amplifier.
+    # 1 is no difference.
+    speed-amplifier: 1.75
+    
+    # Should the Pinata use a better pathfinding method
+    # where it will actively move around instead of just
+    # standing there and moving once in a while like a 
+    # vanilla llama (Not possible in Spigot).
+    #
+    # !!! ONLY SET THIS TO TRUE IF YOU USE PAPERMC !!!
+    advanced-pathfinding:
+    
+        # Enabled/Disabled.
+        # Speed amplifier will not do anything if this is enabled due to the new speed below.
+        enabled: false
+        
+        # Time in ticks to get a new path/location to move to.
+        interval: 20
+        
+        # Max range it'll try to find a pathfind location to move to.
+        range: 14.0
+        
+        # Max Y difference it'll do to find a location to move to.
+        max-y: 4.0
+        
+        # Keep empty to disable.
+        white-list:
+        - GRASS_BLOCK
+        - GRASS_PATH # <= 1.16
+        - DIRT_PATH # >= 1.17
+        - DIRT
+        - STONE
+    
+    # Cooldown of when the pinata can be hit again in seconds.
+    # If you want the cooldown to be PER player and not global
+    # then set the below setting to true.
+    # set to 0 to disable.
+    hit-cooldown: 0.85
+    hit-cooldown-per-player: true

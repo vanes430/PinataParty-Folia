@@ -1,0 +1,69 @@
+
+# Enable/disable/edit the pinata's abilities here.
+# Abilities make destroying the pinata more challenging!
+pinata-abilities:
+
+    # The pinata teleports a few blocks away.
+    teleport:
+        enabled: true
+        radius: 8.0
+        chance: 12.0
+        # NONE to disable.
+        # SOUND:VOLUME:PITCH
+        sound: ENTITY_ENDERMAN_TELEPORT:1:1
+        max-y: 6.0
+        # Keep empty to disable.
+        white-list:
+        - GRASS_BLOCK
+        - GRASS_PATH # <= 1.16
+        - DIRT_PATH # >= 1.17
+        - STONE
+        - DIRT
+        - SNOW
+        - ICE
+        
+    # The pinata knocks nearby players back.
+    knockback:
+        enabled: true
+        chance: 12.0
+        radius: 6.0
+        force: 1.35
+        # NONE to disable.
+        # SOUND:VOLUME:PITCH
+        sound: ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR:1:1
+        
+    # The pinata will shoot up into the air.
+    shoot-up:
+        enabled: true
+        chance: 8.0
+        force: 1.5
+        # NONE to disable.
+        # SOUND:VOLUME:PITCH
+        sound: ENTITY_ARROW_SHOOT:1:1
+        
+    # The pinata will transform into a baby.
+    baby-transform:
+        enabled: true
+        chance: 8.0
+        # Time in seconds.
+        length-minimum: 2.0
+        length-maximum: 8.0
+        # NONE to disable.
+        # SOUND:VOLUME:PITCH
+        transform-in-sound: ENTITY_CHICKEN_EGG:1:1.10
+        transform-out-sound: ENTITY_LLAMA_SWAG:1:0.90
+        
+    # The pinata will give speed and dolphins grace to nearby players.
+    speed-up:
+        enabled: true
+        chance: 6.0
+        # The level of speed/dolphin's grace.
+        level: 3
+        # The radius to give to players.
+        radius: 12.0
+        # Time in seconds.
+        length-minimum: 2.50
+        length-maximum: 5.0
+        # NONE to disable.
+        # SOUND:VOLUME:PITCH
+        sound: ITEM_TRIDENT_RIPTIDE_1:1:1.25

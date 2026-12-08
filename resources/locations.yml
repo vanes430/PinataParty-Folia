@@ -1,0 +1,33 @@
+
+# When enabled, the pinata will summon every X votes.
+# Supports Votifier. Set votes-needed to 0 to disable.
+auto-summon:
+
+    # The amount of Pinatas to summon.
+    amount: 1
+
+    # Votes needed for the pinata to be summoned.
+    votes-needed: 20
+    
+    # The locations for the pinata to spawn, random.
+    # Set at the custom-locations section of the config!
+    spawn-locations:
+    - spawn
+
+# Location used by /pinataparty spawn <location>
+# as well as by the auto summon feature.
+# You can add as many locations as you wish.
+custom-locations:
+
+    # spawn is the location's name.
+    spawn:
+        world: world
+        x: 0.0
+        y: 256.0
+        z: 0.0
+
+    loc2:
+        world: world
+        x: 621.0
+        y: 162.0
+        z: -82.0

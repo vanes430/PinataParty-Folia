@@ -1,0 +1,110 @@
+
+# Commands are executed top down.
+# [Integration possibilities] Commands sent when ...
+commands:
+
+    # ... the votes needed to summon a pinata is reached.
+    votes-reached: {}
+    
+    # ... the countdown starts.
+    countdown-start: {}
+    
+    # ... the countdown ends, pretty much the same as the pinata spawn.
+    countdown-end: {}
+    
+    # ... the pinata spawns.
+    spawn: {}
+    
+    # ... the pinata is hit by a player.
+    hit:
+        '1':
+            chance: 50.0
+            stop: true # If the player gets this reward then it won't roll for anymore
+            command:
+            - 'minecraft:give %player% minecraft:leather 1'
+        '2':
+            chance: 25.0
+            command:
+            - 'minecraft:give %player% minecraft:iron_ingot 1'
+        '3':
+            chance: 10.0
+            # Only works for players with this permission
+            permission: "pinataparty.extrarewards"
+            command:
+            - 'minecraft:give %player% minecraft:diamond 1'
+            - 'say %player% got a special Pinata reward!'
+        '4':
+            chance: 5.0
+            # Picks a random command line to execute
+            random-line: true
+            command:
+            - 'minecraft:give %player% minecraft:netherite_scrap 1'
+            - 'minecraft:give %player% minecraft:netherite_ingot 1'
+            
+    # ... the pinata is last hit by a player.
+    last-hit: {}
+            
+    # ... the pinata finally dies.
+    # These are ran per player unless "once: true".
+    die:
+        '1':
+            chance: 100.0
+            # When enabled, the command is only ran once and doesn't replace %player%.
+            once: true
+            command:
+            - 'say The pinata was taken down!'
+        '2':
+            chance: 100.0
+            command:
+            - 'minecraft:give %player% minecraft:diamond 12'
+        '3':
+            chance: 33.3
+            command:
+            - 'minecraft:give %player% minecraft:emerald 4'
+            
+    # ... a player votes (votifier).
+    player-vote:
+        '1':
+            chance: 100.0
+            # When enabled, the command will not run for vanished players.
+            ignore-vanish: true
+            # When enabled, the command will not run for players that voted offline and then logged in.
+            ignore-offline-vote: true
+            command:
+            - 'say %player% has voted for the server!'
+        '2':
+            chance: 75.0
+            command:
+            - 'minecraft:give %player% minecraft:iron_ingot 1'
+        '3':
+            chance: 37.5
+            command:
+            - 'minecraft:give %player% minecraft:diamond 1'
+        '4':
+            chance: 12.5
+            command:
+            - 'minecraft:give %player% minecraft:emerald 1'
+
+# Give players extra rewards for voting X times total or every X time!
+cumulative-rewards:
+    '1': # This will give the player a reward when they vote 25 times.
+        type: total # Total or Repeat, Total is when you hit a certain amount of times voted and repeat is everytime you vote x times.
+        amount: 25 # The amount of votes needed for this.
+        permission: "pinataparty.extrarewards" # Will only run if they have this permission, optional.
+        command: # The commands to run
+        - 'say %player% voted 25 total times!'
+        - 'minecraft:give %player% minecraft:diamond 16'
+    '2': # This will be the player a reward every 4 votes.
+        type: repeat
+        amount: 4
+        command:
+        - 'tellraw %player% {"text":"You voted 4 times and got a special reward!"}'
+        - 'minecraft:give %player% minecraft:emerald 2'
+        - 'minecraft:give %player% minecraft:cookie 1'
+    '3':
+        type: total
+        amount: 50
+        command:
+        - 'say %player% voted 50 total times!'
+        - 'minecraft:give %player% minecraft:diamond 24'
+        - 'minecraft:give %player% minecraft:emerald 12'

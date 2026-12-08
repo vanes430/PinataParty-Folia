@@ -1,6 +1,6 @@
 Subject: PinataParty: direct Folia API at call sites, no FoliaLib/bStats/update-checker
 
-The shaded FoliaLib copy is removed entirely (untrusted wrapper layer). SchedulerHelper is dissolved: all scheduling is direct Folia API at the call sites (region/entity/global/async schedulers, teleportAsync, minimum 1-tick clamp where a delay is computed). bStats startup is removed (the bundled copy schedules through the Bukkit scheduler, which throws on Folia) and the daily update-checker task is no longer scheduled, matching the AdvancedEnchantments patch policy for personal servers. MIGRATE: FoliaLib -> direct Folia API. DROP: bStats, update checker. The registered-to-buyer startup line and the PluginInformation purchaser/nonce class are removed, and the buyer-id gate literals in checkForAutoSummon are cut to unconditional.
+The shaded FoliaLib copy is removed entirely (untrusted wrapper layer). SchedulerHelper is dissolved: all scheduling is direct Folia API at the call sites (region/entity/global/async schedulers, teleportAsync, minimum 1-tick clamp where a delay is computed). bStats startup is removed (the bundled copy schedules through the Bukkit scheduler, which throws on Folia) and the daily update-checker task is no longer scheduled, matching the AdvancedEnchantments patch policy for personal servers. MIGRATE: FoliaLib -> direct Folia API. DROP: bStats, update checker. The registered-to-buyer startup line and the PluginInformation purchaser/nonce class are removed, and the buyer-id gate literals in checkForAutoSummon are cut to unconditional. The default config is split into themed files (language/placeholders/locations/commands/pinata/abilities/pool) with every original line preserved verbatim; extra files are merged into the live config as defaults (existing config.yml values win) at enable and on reloadConfig.
 
 ---
 diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
@@ -14,7 +14,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
  import java.util.concurrent.atomic.AtomicInteger;
  import java.util.concurrent.atomic.AtomicLong;
  import me.hexedhero.pp.commands.PinataPartyCommand;
-@@ -24,23 +25,19 @@
+@@ -24,23 +25,21 @@
  import me.hexedhero.pp.objects.PluginParticle;
  import me.hexedhero.pp.objects.PluginSound;
  import me.hexedhero.pp.objects.YMLFile;
@@ -34,12 +34,14 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
  import net.milkbowl.vault.economy.Economy;
 -import org.apache.commons.lang.math.RandomUtils;
  import org.bukkit.Bukkit;
++import org.bukkit.configuration.ConfigurationSection;
++import org.bukkit.configuration.file.YamlConfiguration;
  import org.bukkit.Location;
 +import org.bukkit.entity.Entity;
  import org.bukkit.OfflinePlayer;
  import org.bukkit.World;
  import org.bukkit.entity.Player;
-@@ -126,7 +123,6 @@
+@@ -126,7 +125,6 @@
     }
  
     public void onEnable() {
@@ -47,7 +49,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
        if (!VersionHelper.isRunningVersionSameOrNewer("1.13.0")) {
           Common.tellConsole(
              true,
-@@ -137,8 +133,7 @@
+@@ -137,10 +135,10 @@
           Bukkit.getPluginManager().disablePlugin(getInstance());
        } else {
           long var1 = System.nanoTime();
@@ -56,8 +58,11 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
 +         Common.tellConsole(true, "&aScheduling for %implementation%".replace("%implementation%", Bukkit.getServer().getName()));
           Common.tellConsole(true, "Loading data...");
           this.saveDefaultConfig();
++         mergeExtraConfigs();
           Common.tellConsole(true, "Registering hooks...");
-@@ -213,24 +208,15 @@
+          Plugin var3 = Bukkit.getPluginManager().getPlugin("PlaceholderAPI");
+          this.placeholderParser = var3 != null && var3.isEnabled() ? new PlaceholderAPIParser() : new BuiltInParser();
+@@ -213,28 +211,56 @@
           this.money.set(this.dataFile.getConfig().getLong("money"));
           Common.tellConsole(true, "Starting tasks...");
           if (this.getConfig().getBoolean("save-task")) {
@@ -86,7 +91,48 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
           Common.tellConsole(true, "&aDone and enabled in %time%ms".replace("%time%", Common.nanosToMillis(System.nanoTime() - var1)));
        }
     }
-@@ -244,7 +230,6 @@
+ 
++   private static final String[] EXTRA_CONFIG_FILES = {
++      "language.yml", "placeholders.yml", "locations.yml", "commands.yml", "pinata.yml", "abilities.yml", "pool.yml"
++   };
++
++   private void mergeExtraConfigs() {
++      for (String fileName : EXTRA_CONFIG_FILES) {
++         File extraFile = new File(this.getDataFolder(), fileName);
++         if (!extraFile.exists()) {
++            this.saveResource(fileName, false);
++         }
++
++         mergeDefaults(this.getConfig(), YamlConfiguration.loadConfiguration(extraFile));
++      }
++   }
++
++   private static void mergeDefaults(ConfigurationSection target, ConfigurationSection defaults) {
++      for (String key : defaults.getKeys(false)) {
++         Object value = defaults.get(key);
++         if (value instanceof ConfigurationSection section) {
++            ConfigurationSection targetSection = target.getConfigurationSection(key);
++            if (targetSection == null) {
++               targetSection = target.createSection(key);
++            }
++
++            mergeDefaults(targetSection, section);
++         } else if (!target.contains(key)) {
++            target.set(key, value);
++         }
++      }
++   }
++
++   @Override
++   public void reloadConfig() {
++      super.reloadConfig();
++      mergeExtraConfigs();
++   }
++
+    public void onDisable() {
+       long var1 = System.nanoTime();
+       Common.tellConsole(true, "Removing %amount% active pinatas...".replace("%amount%", Integer.toString(this.pinatas.size())));
+@@ -244,7 +270,6 @@
        Common.tellConsole(true, "Saving data...");
        this.saveData();
        Common.tellConsole(true, "Stopping tasks...");
@@ -94,7 +140,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
        Common.tellConsole(
           true,
           "&aDone and disabled in %time%ms".replace("%time%", Common.nanosToMillis(System.nanoTime() - var1)),
-@@ -387,19 +372,19 @@
+@@ -387,19 +412,19 @@
           }
  
           this.removeQueue(var1);
@@ -122,7 +168,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
                    if (getInstance().getConfig().getBoolean("offline-voting.enabled")) {
                       if (getInstance().getConfig().getBoolean("offline-voting.increase-pinata-vote")) {
                          getInstance().addVotes(1);
-@@ -407,8 +392,8 @@
+@@ -407,8 +432,8 @@
                       }
  
                       if (getInstance().getConfig().getBoolean("offline-voting.queue-commands")) {
@@ -133,7 +179,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
                       }
                    }
                 });
-@@ -416,12 +401,12 @@
+@@ -416,12 +441,12 @@
           } else {
              getInstance().addVotes(1);
              this.checkForAutoSummon();
@@ -152,7 +198,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
              }
           }
        }
-@@ -432,7 +417,7 @@
+@@ -432,7 +457,7 @@
        if (getInstance().getVotes() >= var1 && var1 != 0) {
           getInstance().resetVotes();
           new CommandReader("votes-reached").dispatchCommands();

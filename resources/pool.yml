@@ -1,0 +1,27 @@
+
+# When enabled, the pinata will summon after players put
+# $X in the pinata money pool using /pinatapool <amount>.
+money-pool:
+
+    # Money needed to auto-summon a pinata.
+    # Set to 0 to disable.
+    money-needed: 10000.0
+    
+    command:
+    
+        # /pinatapool command cooldown.
+        cooldown: 240
+        
+        # Min and max values of the money
+        # you can put in the pool.
+        min: 10.0
+        max: 10000.0
+    
+    # The cooldown, in seconds, of two
+    # consecutive pinata pool auto summons.
+    cooldown: 600
+    
+    # The locations for the pinata to spawn, random.
+    # Set at the custom-locations section of the config!
+    spawn-locations:
+    - spawn

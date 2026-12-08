@@ -39,8 +39,11 @@ case "${1:-}" in
   removed-files)
     grep -v '^#' "$PROJECT_ROOT/removed-classes.txt" | grep -v '^$' | sort
     ;;
+  resource-overrides)
+    (cd "$PROJECT_ROOT/resources" && find . -type f | sed 's|^\./||' | sort)
+    ;;
   *)
-    echo "Usage: $0 <version|patched-files|removed-files>" >&2
+    echo "Usage: $0 <version|patched-files|removed-files|resource-overrides>" >&2
     exit 1
     ;;
 esac

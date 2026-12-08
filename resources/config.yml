@@ -1,0 +1,107 @@
+#
+# Thank you for purchasing PinataParty and I hope you enjoy the plugin!
+# If you have any issues please refer to the "HELP/HOW TO" on the plugin page below!
+# Plugin page: https://www.spigotmc.org/resources/59318/
+#
+# !!! Some settings can ONLY be changed with a full server restart NOT reload !!!
+#
+# Helpful links:
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Particle.html
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/boss/BarStyle.html
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/boss/BarColor.html
+
+# Check for plugin updates on startup and every 24 hours?
+update-notify: true
+
+# Should we save the data.yml every so often to ensure no data loss on any crashes?
+save-task: true
+# Time in seconds (Default 1800 / 30 mins).
+# Recommended to be at least 300+.
+save-timer: 1800
+
+# Should we send a message to all players online telling them to vote (ONLY if they haven't in the last 24 hours)
+# The edit-able message in further down in the config under "message".
+vote-reminder: true
+# Time in seconds (Default 10800 / 3 hours).
+# Recommended to be at least 3600+.
+vote-reminder-timer: 10800
+# Sound to play to the player.
+# NONE for no sound.
+# SOUND:VOLUME:PITCH
+vote-reminder-sound: ENTITY_PLAYER_LEVELUP:1.15:1.35
+
+# Change this if you want to use the permissions for pinataparty.hitamount.(number).
+# When a player logs in and when the Pinata get summoned it will do a check for the player
+# to get their max hit amount from the permisions.
+#
+# If you don't want to use the permissions for max hit then leave this 1
+# else if you want to, put this number to be the max permission you will give to a player.
+max-player-hit-amount: 1
+
+# Enable/Disable PinataParty listening for votes.
+# Disable this if you are only interested in the commands/pinata
+# and use another plugin for registering votes.
+listen-for-votes: true
+
+# Only allow certain items to hit the Pinata.
+use-material-whitelist: false
+material-whitelist:
+- STICK
+- FISHING_ROD
+- CARROT_ON_A_STICK
+- WARPED_FUNGUS_ON_A_STICK
+- BAMBOO
+
+# Change how offline voting works here.
+offline-voting:
+   
+   # Enable offline voting?
+   enabled: true
+
+   # If offline voting is enabled what should we do with offline votes?
+   # Should we still send the player-vote commands when the player comes online?
+   queue-commands: true
+   # Should we increase the certain counters?
+   increase-pinata-vote: false
+   # The maximum amount of votes that a player can have in their queue, set to 0 or negative to disable.
+   max-queue: -1
+
+# Played at the players location each time when they vote (Good feedback when tabbed)
+# Will only play once on login for offline voting so it isn't ear destroying and laggy
+vote-effects:
+
+   # NONE to disable.
+   # NAME:AMOUNT:XSPREAD:YSPREAD:ZSPREAD:SPEED
+   particle: VILLAGER_HAPPY:50:0.50:0.90:0.50:0.05
+   
+   # NONE to disable.
+   # SOUND:VOLUME:PITCH
+   sound: ENTITY_PLAYER_LEVELUP:1:1.25
+   
+# Enable/Disable the /vote command - Requires restart.
+# Set the output messages below in the message section.
+vote-command: true
+
+# The amount of fireworks to summon on death.
+# Set to 0 to disable.
+fireworks-on-death-amount: 10
+
+# Restriction settings.
+restrict-to-only-recent-voters:
+
+   # Enable restriction to only recent voters?
+   enabled: false
+   
+   # Time in minutes that the player had need to have
+   # voted at least once to be able to hit the Pinata.
+   time-period: 1440
+
+# Hit permission settings.
+hit-permission:
+
+  # Enable or disable if the player needs a permission to hit the Pinatas.
+  enabled: false
+  
+  # The permission the player needs.
+  permission: "pinataparty.hit"
