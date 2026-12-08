@@ -38,18 +38,15 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
  import org.bukkit.OfflinePlayer;
  import org.bukkit.World;
  import org.bukkit.entity.Player;
-@@ -125,6 +124,10 @@
-       instance = this;
+@@ -126,7 +125,6 @@
     }
  
-+   private static void loadConfig0() {
-+      String.valueOf("user_id=%%__USER__%%&resource_id=%%__RESOURCE__%%&nonce=%%__NONCE__%%");
-+   }
-+
     public void onEnable() {
-       loadConfig0();
+-      loadConfig0();
        if (!VersionHelper.isRunningVersionSameOrNewer("1.13.0")) {
-@@ -137,8 +140,7 @@
+          Common.tellConsole(
+             true,
+@@ -137,8 +135,7 @@
           Bukkit.getPluginManager().disablePlugin(getInstance());
        } else {
           long var1 = System.nanoTime();
@@ -59,7 +56,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
           Common.tellConsole(true, "Loading data...");
           this.saveDefaultConfig();
           Common.tellConsole(true, "Registering hooks...");
-@@ -213,18 +215,16 @@
+@@ -213,18 +210,16 @@
           this.money.set(this.dataFile.getConfig().getLong("money"));
           Common.tellConsole(true, "Starting tasks...");
           if (this.getConfig().getBoolean("save-task")) {
@@ -82,7 +79,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
           Common.tellConsole(
              true,
              "&aPlugin registered to %plugin_purchaser% | %plugin_nonce%"
-@@ -244,7 +244,6 @@
+@@ -244,7 +239,6 @@
        Common.tellConsole(true, "Saving data...");
        this.saveData();
        Common.tellConsole(true, "Stopping tasks...");
@@ -90,7 +87,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
        Common.tellConsole(
           true,
           "&aDone and disabled in %time%ms".replace("%time%", Common.nanosToMillis(System.nanoTime() - var1)),
-@@ -387,19 +386,19 @@
+@@ -387,19 +381,19 @@
           }
  
           this.removeQueue(var1);
@@ -118,7 +115,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
                    if (getInstance().getConfig().getBoolean("offline-voting.enabled")) {
                       if (getInstance().getConfig().getBoolean("offline-voting.increase-pinata-vote")) {
                          getInstance().addVotes(1);
-@@ -407,8 +406,8 @@
+@@ -407,8 +401,8 @@
                       }
  
                       if (getInstance().getConfig().getBoolean("offline-voting.queue-commands")) {
@@ -129,7 +126,7 @@ diff --git a/me/hexedhero/pp/PinataParty.java b/me/hexedhero/pp/PinataParty.java
                       }
                    }
                 });
-@@ -416,12 +415,12 @@
+@@ -416,12 +410,12 @@
           } else {
              getInstance().addVotes(1);
              this.checkForAutoSummon();
